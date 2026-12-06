@@ -1,0 +1,19 @@
+# Pebble build
+build/
+.lock-waf*
+.wafpickle*
+
+# Node
+node_modules/
+
+# Local working files and .pbw
+local/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
