@@ -17,6 +17,8 @@
 // What the smaller font of a long hour is lowered by to stand on the same baseline.
 #define LONG_HOUR_DROP 8
 #define DATE_H 34
+// Lower with Quick View, so the tail of a "g" in the last line does not touch the bar.
+#define DATE_QUICK_VIEW_H 32
 #define DATE_TEXT_Y -2
 
 static Window *s_window;
@@ -59,7 +61,10 @@ static void prv_layout(int height) {
     }
     layer_set_frame(text_layer_get_layer(s_line_layers[i]), GRect(MARGIN_X, y, bounds.size.w - MARGIN_X, LINE_BOX_H));
   }
-  layer_set_frame(s_date_bar, GRect(0, height - DATE_H, bounds.size.w, DATE_H));
+  int date_h = height < bounds.size.h ? DATE_QUICK_VIEW_H : DATE_H;
+  layer_set_frame(s_date_bar, GRect(0, height - date_h, bounds.size.w, date_h));
+  int date_y = DATE_TEXT_Y - (DATE_H - date_h) / 2;
+  layer_set_frame(text_layer_get_layer(s_date_layer), GRect(0, date_y, bounds.size.w, date_h - date_y));
   layer_set_hidden(s_date_bar, !settings_get()->show_date);
 }
 
@@ -137,7 +142,6 @@ void main_window_apply_settings(void) {
 
 static void prv_window_load(Window *window) {
   Layer *root = window_get_root_layer(window);
-  GRect bounds = layer_get_bounds(root);
 
   s_bold_font = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_BOLD_44));
   s_long_hour_font = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_BOLD_36));
@@ -154,7 +158,7 @@ static void prv_window_load(Window *window) {
   layer_set_update_proc(s_date_bar, prv_draw_date_bar);
   layer_add_child(root, s_date_bar);
 
-  s_date_layer = text_layer_create(GRect(0, DATE_TEXT_Y, bounds.size.w, DATE_H - DATE_TEXT_Y));
+  s_date_layer = text_layer_create(GRectZero);
   text_layer_set_background_color(s_date_layer, GColorClear);
   text_layer_set_font(s_date_layer, fonts_get_system_font(FONT_KEY_GOTHIC_28_BOLD));
   text_layer_set_text_alignment(s_date_layer, GTextAlignmentCenter);

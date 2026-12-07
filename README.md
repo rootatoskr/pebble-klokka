@@ -43,10 +43,17 @@ node --test tests/
 
 - `src/c/main.c` - entry point
 - `src/c/windows/main_window.c` - the screen
-- `src/c/modules/` - modules; `*_core.c` do not depend on the Pebble SDK
-- `src/pkjs/` - the phone code and the settings page
-- `resources/` - the fonts
-- `tests/` - host tests: C for the watch modules, Node.js for the phone code
+- `src/c/modules/` - modules; `*_core` do not depend on the Pebble SDK:
+  - `language_core.h` - the list of languages
+  - `words_core.c` - the time in words
+  - `date_core.c` - the date line
+  - `settings.c` - the settings: storage and messages from the phone
+- `src/pkjs/` - the phone code:
+  - `index.js` - entry point, messages to the watch
+  - `settings_logic.js` - validation and storage of the settings
+  - `config_page.js` - the settings page
+- `resources/` - the fonts and their license, `BarlowSemiCondensed-OFL.txt`
+- `tests/` - host tests: C for the watch modules (`test_words_core.c` checks every minute of the day), Node.js for the phone code
 - `local/` - working files, not in the repository
 
 ## License

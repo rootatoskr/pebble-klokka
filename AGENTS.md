@@ -291,8 +291,9 @@ Watch, int32, written when a setting changes: 1 – schema (1), 2 – language, 
 ## Verified facts of this app
 
 - The system Bitham 42 and 30 fonts have no ø and æ; Gothic 28 Bold has ø, æ and å (emulator).
-- Quick View leaves 200×169 of the screen (emulator), exactly three lines of 45 px and the 34 px date bar.
+- Quick View leaves 200×169 of the screen (emulator), 169 = 3 × 45 + a 2 px gap + the 32 px date bar. Without Quick View the bar is 34 px.
 
 Test scenarios:
 - The widest lines with Quick View in both languages: 17:37, 18:58, 23:57 in English 24h, 16:56 in Norwegian 24h.
+- 18:58 in English 24h, dark theme, with Quick View: the tail of the "g" in "eight" must not touch the white date bar.
 - Midnight: the date changes.
