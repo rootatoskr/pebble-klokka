@@ -9,7 +9,7 @@ TESTS = $(wildcard test_*.c)
 test: build/run_tests
 	./build/run_tests
 
-build/run_tests: $(TESTS) runner.h $(SRC) $(HEADERS)
+build/run_tests: $(TESTS) $(wildcard *.h) $(SRC) $(HEADERS)
 	mkdir -p build
 	$(CC) $(CFLAGS) -o $@ $(TESTS) $(SRC)
 

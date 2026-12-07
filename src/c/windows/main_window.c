@@ -3,26 +3,21 @@
 #include <pebble.h>
 
 #include "../modules/date_core.h"
+#include "../modules/layout_core.h"
 #include "../modules/settings.h"
 #include "../modules/words_core.h"
 
 #define MARGIN_X 4
-#define LINE_COUNT (1 + WORDS_MINUTE_LINES)
-// The distance between lines: at least the tallest and the deepest letter together.
-#define LINE_MIN_PITCH 45
-#define LINE_MAX_PITCH 54
-// The text box of a line and the empty space above the tallest letter in it.
+// The text box of a line and its baseline in the main fonts.
 #define LINE_BOX_H 60
-#define LINE_BOX_TOP 8
+#define LINE_BASELINE 44
 // What the smaller font of a long hour is lowered by to stand on the same baseline.
 #define LONG_HOUR_DROP 8
-#define DATE_H 34
-// Lower with Quick View, so the tail of a "g" in the last line does not touch the bar.
-#define DATE_QUICK_VIEW_H 32
-#define DATE_TEXT_Y -2
+// The top of the date's text box from the middle of the bar.
+#define DATE_TEXT_Y -19
 
 static Window *s_window;
-static TextLayer *s_line_layers[LINE_COUNT];
+static TextLayer *s_line_layers[LAYOUT_LINE_COUNT];
 static Layer *s_date_bar;
 static TextLayer *s_date_layer;
 static GFont s_bold_font;
@@ -35,10 +30,6 @@ static char s_date[DATE_SIZE];
 static GColor s_background;
 static GColor s_foreground;
 
-static int prv_line_count(void) {
-  return settings_get()->language == LANGUAGE_ENGLISH ? LINE_COUNT : LINE_COUNT - 1;
-}
-
 // The height of the screen above Timeline Quick View.
 static int prv_visible_height(void) {
   return layer_get_unobstructed_bounds(window_get_root_layer(s_window)).size.h;
@@ -46,26 +37,21 @@ static int prv_visible_height(void) {
 
 // Places everything into the top ``height`` pixels of the screen.
 static void prv_layout(int height) {
-  GRect bounds = layer_get_bounds(window_get_root_layer(s_window));
-  int text_h = settings_get()->show_date ? height - DATE_H : height;
-  int pitch = text_h / prv_line_count();
-  if (pitch > LINE_MAX_PITCH) {
-    pitch = LINE_MAX_PITCH;
-  }
-  // Letters take LINE_MIN_PITCH of each line, the rest is the gap between the lines.
-  int top = (text_h - pitch * (prv_line_count() - 1) - LINE_MIN_PITCH) / 2;
-  for (int i = 0; i < LINE_COUNT; i++) {
-    int y = top + pitch * i - LINE_BOX_TOP;
+  GSize size = layer_get_bounds(window_get_root_layer(s_window)).size;
+  const Settings *settings = settings_get();
+  Layout layout;
+  layout_make(&layout, STYLE_CLASSIC, settings->language, settings->show_date, size.h, height);
+  for (int i = 0; i < LAYOUT_LINE_COUNT; i++) {
+    int y = layout.baselines[i] - LINE_BASELINE;
     if (i == 0 && s_words.long_hour) {
       y += LONG_HOUR_DROP;
     }
-    layer_set_frame(text_layer_get_layer(s_line_layers[i]), GRect(MARGIN_X, y, bounds.size.w - MARGIN_X, LINE_BOX_H));
+    layer_set_frame(text_layer_get_layer(s_line_layers[i]), GRect(MARGIN_X, y, size.w - MARGIN_X, LINE_BOX_H));
   }
-  int date_h = height < bounds.size.h ? DATE_QUICK_VIEW_H : DATE_H;
-  layer_set_frame(s_date_bar, GRect(0, height - date_h, bounds.size.w, date_h));
-  int date_y = DATE_TEXT_Y - (DATE_H - date_h) / 2;
-  layer_set_frame(text_layer_get_layer(s_date_layer), GRect(0, date_y, bounds.size.w, date_h - date_y));
-  layer_set_hidden(s_date_bar, !settings_get()->show_date);
+  layer_set_frame(s_date_bar, GRect(0, layout.date.y, size.w, layout.date.h));
+  layer_set_hidden(s_date_bar, layout.date.h == 0);
+  int date_y = layout.date.h / 2 + DATE_TEXT_Y;
+  layer_set_frame(text_layer_get_layer(s_date_layer), GRect(0, date_y, size.w, layout.date.h - date_y));
 }
 
 static void prv_layout_now(void) {
@@ -126,7 +112,7 @@ static void prv_apply_theme(void) {
   s_background = dark ? GColorBlack : GColorWhite;
   s_foreground = dark ? GColorWhite : GColorBlack;
   window_set_background_color(s_window, s_background);
-  for (int i = 0; i < LINE_COUNT; i++) {
+  for (int i = 0; i < LAYOUT_LINE_COUNT; i++) {
     text_layer_set_text_color(s_line_layers[i], s_foreground);
   }
   text_layer_set_text_color(s_date_layer, s_background);
@@ -147,7 +133,7 @@ static void prv_window_load(Window *window) {
   s_long_hour_font = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_BOLD_36));
   s_light_font = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_LIGHT_44));
 
-  for (int i = 0; i < LINE_COUNT; i++) {
+  for (int i = 0; i < LAYOUT_LINE_COUNT; i++) {
     s_line_layers[i] = text_layer_create(GRectZero);
     text_layer_set_background_color(s_line_layers[i], GColorClear);
     text_layer_set_font(s_line_layers[i], i == 0 ? s_bold_font : s_light_font);
@@ -177,7 +163,7 @@ static void prv_window_unload(Window *window) {
   tick_timer_service_unsubscribe();
   text_layer_destroy(s_date_layer);
   layer_destroy(s_date_bar);
-  for (int i = 0; i < LINE_COUNT; i++) {
+  for (int i = 0; i < LAYOUT_LINE_COUNT; i++) {
     text_layer_destroy(s_line_layers[i]);
   }
   fonts_unload_custom_font(s_bold_font);

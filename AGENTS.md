@@ -260,10 +260,11 @@ The actual state, updated in the same commit as the code.
 ### Watch (`src/c/`)
 
 - `main.c` – connects the settings with the window
-- `windows/main_window.c` – the only screen: the time lines, the date bar and their layout; updates once a minute and sets only the texts that changed; moves everything above Timeline Quick View
+- `windows/main_window.c` – the only screen: the time lines and the date bar, placed as `layout_core` says; updates once a minute and sets only the texts that changed; moves everything above Timeline Quick View
 - `modules/language_core.h` – the list of languages
 - `modules/words_core.c` – the time as lines of words in both languages and formats
 - `modules/date_core.c` – the date as a short uppercase line in both languages
+- `modules/layout_core.c` – the positions of the lines and bars; each style is a row of data in `STYLES`
 - `modules/settings.c` – the settings: storage and AppMessage
 
 ### Phone (`src/pkjs/`)
@@ -274,7 +275,7 @@ The actual state, updated in the same commit as the code.
 
 ### Fonts
 
-Barlow Semi Condensed (OFL, `resources/BarlowSemiCondensed-OFL.txt`): bold 44 for the hour, bold 36 for the English hours 21-23 in 24h, light 44 for the minutes. Each has only the letters it needs: a new word may need new ones in `characterRegex` and in `tests/test_words_core.c`. The date uses the system Gothic 28 Bold.
+Barlow Semi Condensed (OFL, `resources/BarlowSemiCondensed-OFL.txt`): bold 44 for the hour, bold 36 for the English hours 21-23 in 24h, light 44 for the minutes. Each has only the letters it needs: a new word may need new ones in `characterRegex` and in `tests/test_words_core.c`. `tests/font_ink.h` has the sizes of the letters for the layout test. The date uses the system Gothic 28 Bold.
 
 ## Protocol
 
