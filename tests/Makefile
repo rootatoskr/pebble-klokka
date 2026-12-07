@@ -11,7 +11,7 @@ test: build/run_tests
 
 build/run_tests: $(TESTS) $(wildcard *.h) $(SRC) $(HEADERS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -o $@ $(TESTS) $(SRC)
+	$(CC) $(CFLAGS) -o $@ $(TESTS) $(SRC) -lm
 
 clean:
 	rm -rf build

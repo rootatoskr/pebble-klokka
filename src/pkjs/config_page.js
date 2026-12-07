@@ -56,7 +56,7 @@ var OPTIONS = {
   language: ['English', 'Norwegian (Bokm\u00e5l)'],
   theme: ['Dark', 'Light'],
   style: ['Classic', 'Split', 'Banner'],
-  accent: ['White', 'Red', 'Orange', 'Yellow', 'Green', 'Cyan', 'Blue', 'Pink'],
+  accent: ['White (black in the light theme)', 'Red', 'Green', 'Blue', 'Purple'],
   phoneLost: ['Off', 'Icon', 'Corner', 'Outline']
 };
 
