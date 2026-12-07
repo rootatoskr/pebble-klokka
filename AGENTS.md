@@ -248,7 +248,7 @@ Never do:
 ## Architecture
 
 - `src/c/main.c` – pushes the window
-- `src/c/windows/main_window.c` – an empty window for now
+- `src/c/windows/main_window.c` – the only screen: the time lines, the date bar and their layout; updates once a minute and sets only the texts that changed
 - `src/c/modules/language_core.h` – the list of languages
 - `src/c/modules/words_core.c` – the time as lines of words in both languages and formats
 - `src/c/modules/date_core.c` – the date as a short uppercase line in both languages

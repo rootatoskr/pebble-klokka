@@ -2,11 +2,165 @@
 
 #include <pebble.h>
 
+#include "../modules/date_core.h"
+#include "../modules/words_core.h"
+
+#define MARGIN_X 4
+#define LINE_COUNT (1 + WORDS_MINUTE_LINES)
+// The distance between lines: at least the tallest and the deepest letter together.
+#define LINE_MIN_PITCH 45
+#define LINE_MAX_PITCH 54
+// The text box of a line and the empty space above the tallest letter in it.
+#define LINE_BOX_H 60
+#define LINE_BOX_TOP 8
+// What the smaller font of a long hour is lowered by to stand on the same baseline.
+#define LONG_HOUR_DROP 8
+#define DATE_H 34
+#define DATE_TEXT_Y -2
+
 static Window *s_window;
+static TextLayer *s_line_layers[LINE_COUNT];
+static Layer *s_date_bar;
+static TextLayer *s_date_layer;
+static GFont s_bold_font;
+static GFont s_long_hour_font;
+static GFont s_light_font;
+
+static Words s_words;
+static char s_date[DATE_SIZE];
+
+static Language s_language = LANGUAGE_ENGLISH;
+static bool s_show_date = true;
+static GColor s_background;
+static GColor s_foreground;
+
+static int prv_line_count(void) {
+  return s_language == LANGUAGE_ENGLISH ? LINE_COUNT : LINE_COUNT - 1;
+}
+
+// Places everything into the top ``height`` pixels of the screen.
+static void prv_layout(int height) {
+  GRect bounds = layer_get_bounds(window_get_root_layer(s_window));
+  int text_h = s_show_date ? height - DATE_H : height;
+  int pitch = text_h / prv_line_count();
+  if (pitch > LINE_MAX_PITCH) {
+    pitch = LINE_MAX_PITCH;
+  }
+  // Letters take LINE_MIN_PITCH of each line, the rest is the gap between the lines.
+  int top = (text_h - pitch * (prv_line_count() - 1) - LINE_MIN_PITCH) / 2;
+  for (int i = 0; i < LINE_COUNT; i++) {
+    int y = top + pitch * i - LINE_BOX_TOP;
+    if (i == 0 && s_words.long_hour) {
+      y += LONG_HOUR_DROP;
+    }
+    layer_set_frame(text_layer_get_layer(s_line_layers[i]), GRect(MARGIN_X, y, bounds.size.w - MARGIN_X, LINE_BOX_H));
+  }
+  layer_set_frame(s_date_bar, GRect(0, height - DATE_H, bounds.size.w, DATE_H));
+  layer_set_hidden(s_date_bar, !s_show_date);
+}
+
+static void prv_layout_now(void) {
+  prv_layout(layer_get_bounds(window_get_root_layer(s_window)).size.h);
+}
+
+static void prv_set_line(int index, char *shown, const char *text) {
+  if (strcmp(shown, text) != 0) {
+    strcpy(shown, text);
+    text_layer_set_text(s_line_layers[index], shown);
+  }
+}
+
+static void prv_show_time(struct tm *now) {
+  Words words;
+  words_from_time(&words, s_language, clock_is_24h_style(), now->tm_hour, now->tm_min);
+  if (words.long_hour != s_words.long_hour) {
+    s_words.long_hour = words.long_hour;
+    text_layer_set_font(s_line_layers[0], words.long_hour ? s_long_hour_font : s_bold_font);
+    prv_layout_now();
+  }
+  prv_set_line(0, s_words.hour, words.hour);
+  for (int i = 0; i < WORDS_MINUTE_LINES; i++) {
+    prv_set_line(i + 1, s_words.minutes[i], words.minutes[i]);
+  }
+
+  char date[DATE_SIZE];
+  date_format(date, sizeof(date), s_language, now->tm_wday, now->tm_mday, now->tm_mon);
+  if (strcmp(s_date, date) != 0) {
+    strcpy(s_date, date);
+    text_layer_set_text(s_date_layer, s_date);
+  }
+}
+
+static void prv_tick(struct tm *now, TimeUnits units_changed) {
+  prv_show_time(now);
+}
+
+static void prv_draw_date_bar(Layer *layer, GContext *ctx) {
+  graphics_context_set_fill_color(ctx, s_foreground);
+  graphics_fill_rect(ctx, layer_get_bounds(layer), 0, GCornerNone);
+}
+
+static void prv_apply_theme(void) {
+  s_background = GColorBlack;
+  s_foreground = GColorWhite;
+  window_set_background_color(s_window, s_background);
+  for (int i = 0; i < LINE_COUNT; i++) {
+    text_layer_set_text_color(s_line_layers[i], s_foreground);
+  }
+  text_layer_set_text_color(s_date_layer, s_background);
+  layer_mark_dirty(s_date_bar);
+}
+
+static void prv_window_load(Window *window) {
+  Layer *root = window_get_root_layer(window);
+  GRect bounds = layer_get_bounds(root);
+
+  s_bold_font = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_BOLD_44));
+  s_long_hour_font = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_BOLD_36));
+  s_light_font = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_LIGHT_44));
+
+  for (int i = 0; i < LINE_COUNT; i++) {
+    s_line_layers[i] = text_layer_create(GRectZero);
+    text_layer_set_background_color(s_line_layers[i], GColorClear);
+    text_layer_set_font(s_line_layers[i], i == 0 ? s_bold_font : s_light_font);
+    layer_add_child(root, text_layer_get_layer(s_line_layers[i]));
+  }
+
+  s_date_bar = layer_create(GRectZero);
+  layer_set_update_proc(s_date_bar, prv_draw_date_bar);
+  layer_add_child(root, s_date_bar);
+
+  s_date_layer = text_layer_create(GRect(0, DATE_TEXT_Y, bounds.size.w, DATE_H - DATE_TEXT_Y));
+  text_layer_set_background_color(s_date_layer, GColorClear);
+  text_layer_set_font(s_date_layer, fonts_get_system_font(FONT_KEY_GOTHIC_28_BOLD));
+  text_layer_set_text_alignment(s_date_layer, GTextAlignmentCenter);
+  layer_add_child(s_date_bar, text_layer_get_layer(s_date_layer));
+
+  prv_apply_theme();
+  prv_layout_now();
+  time_t now = time(NULL);
+  prv_show_time(localtime(&now));
+  tick_timer_service_subscribe(MINUTE_UNIT, prv_tick);
+}
+
+static void prv_window_unload(Window *window) {
+  tick_timer_service_unsubscribe();
+  text_layer_destroy(s_date_layer);
+  layer_destroy(s_date_bar);
+  for (int i = 0; i < LINE_COUNT; i++) {
+    text_layer_destroy(s_line_layers[i]);
+  }
+  fonts_unload_custom_font(s_bold_font);
+  fonts_unload_custom_font(s_long_hour_font);
+  fonts_unload_custom_font(s_light_font);
+}
 
 void main_window_push(void) {
   s_window = window_create();
-  window_set_background_color(s_window, GColorBlack);
+  window_set_window_handlers(s_window, (WindowHandlers){
+      .load = prv_window_load,
+      .unload = prv_window_unload,
+  });
   window_stack_push(s_window, false);
 }
 

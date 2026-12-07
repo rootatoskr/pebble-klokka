@@ -21,7 +21,26 @@
     },
     "messageKeys": [],
     "resources": {
-      "media": []
+      "media": [
+        {
+          "type": "font",
+          "name": "FONT_BOLD_44",
+          "file": "BarlowSemiCondensed-Bold.ttf",
+          "characterRegex": "[aefghijklmnorstuvwxyzå]"
+        },
+        {
+          "type": "font",
+          "name": "FONT_BOLD_36",
+          "file": "BarlowSemiCondensed-Bold.ttf",
+          "characterRegex": "[ ehnortwy]"
+        },
+        {
+          "type": "font",
+          "name": "FONT_LIGHT_44",
+          "file": "BarlowSemiCondensed-Light.ttf",
+          "characterRegex": "[' acdefghijklmnorstuvwxyåø]"
+        }
+      ]
     }
   }
 }

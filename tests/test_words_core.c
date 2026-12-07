@@ -56,11 +56,29 @@ static void test_norwegian(void) {
   CHECK(prv_is(LANGUAGE_NORWEGIAN, true, 20, 58, "tjue/femtiåtte/"));
 }
 
+// The same characters as in ``characterRegex`` of the fonts in package.json.
+#define BOLD_44_CHARS "aefghijklmnorstuvwxyzå"
+#define BOLD_36_CHARS " ehnortwy"
+#define LIGHT_44_CHARS "' acdefghijklmnorstuvwxyåø"
+
+static int prv_in_font(const char *text, const char *font_chars) {
+  while (*text) {
+    char letter[3] = {text[0], '\0', '\0'};
+    if ((unsigned char)text[0] >= 0x80) {
+      letter[1] = text[1];
+    }
+    if (strstr(font_chars, letter) == NULL) {
+      return 0;
+    }
+    text += strlen(letter);
+  }
+  return 1;
+}
+
 // Every minute of the day in both languages and formats: lines in range, only characters that are
 // in the font, and no two different times with the same words.
 static void test_every_minute(void) {
   static Words day[DAY];
-  static const char font_chars[] = "abcdefghijklmnopqrstuvwxyz' ";
   int minutes_checked = 0;
   for (int language = 0; language < LANGUAGE_COUNT; language++) {
     for (int is_24h = 0; is_24h < 2; is_24h++) {
@@ -73,15 +91,9 @@ static void test_every_minute(void) {
         CHECK(prv_chars(lines[2]) <= MAX_MINUTE_CHARS);
         CHECK(words->long_hour == (strchr(words->hour, ' ') != NULL));
         CHECK(words->long_hour == (language == LANGUAGE_ENGLISH && is_24h && t / 60 > 20));
-        for (int i = 0; i < 3; i++) {
-          for (const char *c = lines[i]; *c; c++) {
-            if (strncmp(c, "ø", 2) == 0 || strncmp(c, "å", 2) == 0) {
-              c++;
-              continue;
-            }
-            CHECK(strchr(font_chars, *c) != NULL);
-          }
-        }
+        CHECK(prv_in_font(lines[0], words->long_hour ? BOLD_36_CHARS : BOLD_44_CHARS));
+        CHECK(prv_in_font(lines[1], LIGHT_44_CHARS));
+        CHECK(prv_in_font(lines[2], LIGHT_44_CHARS));
         minutes_checked++;
       }
       int period = is_24h ? DAY : DAY / 2;
