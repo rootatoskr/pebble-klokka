@@ -69,9 +69,12 @@ test('the page has a control for every field and shows its value', function() {
       var element = run.elements[field.name];
       if (page.OPTIONS[field.name]) {
         assert.strictEqual(element.value, String(settings[field.name]));
-        assert.deepStrictEqual(element.children.map(function(option) {
-          return option.textContent;
-        }), page.OPTIONS[field.name]);
+        element.children.forEach(function(option) {
+          assert.strictEqual(option.textContent, page.OPTIONS[field.name][option.value]);
+        });
+        assert.strictEqual(new Set(element.children.map(function(option) {
+          return option.value;
+        })).size, field.max + 1);
         assert.strictEqual(element.children.length, field.max + 1);
       } else {
         assert.strictEqual(field.max, 1);
@@ -79,6 +82,16 @@ test('the page has a control for every field and shows its value', function() {
       }
     });
   });
+});
+
+test('Hour is the first way after Off to show that the phone is lost', function() {
+  var run = runPage({settings: logic.defaults(), loaded: true});
+  assert.deepStrictEqual(run.elements.phoneLost.children.map(function(option) {
+    return option.textContent;
+  }), ['Off', 'Hour', 'Icon', 'Corner', 'Outline']);
+  assert.deepStrictEqual(run.elements.phoneLost.children.map(function(option) {
+    return option.value;
+  }), ['0', '4', '1', '2', '3']);
 });
 
 test('Save returns the edited settings to the phone app', function() {

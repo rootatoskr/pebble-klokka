@@ -22,6 +22,9 @@ void phone_link_init(PhoneLinkHandler handler) {
 #ifdef FAKE_PHONE_LINK
   accel_tap_service_subscribe(prv_tap);
 #endif
+#ifdef FAKE_PHONE_LOST
+  s_connected = false;
+#endif
 }
 
 void phone_link_deinit(void) {

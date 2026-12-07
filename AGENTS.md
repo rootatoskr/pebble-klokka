@@ -252,8 +252,8 @@ Never do:
 - Full hours: "ten o'clock" in 12h and "thirteen hundred" in 24h; Norwegian "tretten null null". Minutes 1-9: "oh five", "null fem". Midnight in 24h: "zero", "null". The Norwegian hour 1 is "ett". Numbers: "sju", "tjue", "tretti".
 - The date bar at the bottom: "SUN 6 DEC", "SØN 6. DES"; with the ISO 8601 week number "SUN 6 DEC W49", "SØN 6. DES U49".
 - Styles: Classic (the date bar at the bottom), Split (the date bar between the hour and the minutes; without the date the same as Classic), Banner (the hour on a bar at the top, the date bar at the bottom).
-- A lost phone, without vibration: Off; Icon – a Bluetooth sign with a slash at the right of the date bar; Corner – a triangle in its lower right corner; Outline – the bar is not filled and the date has the accent color. Without the date, Icon and Outline show the icon and Corner the triangle in the lower right corner of the screen.
-- Settings: language (English by default, Norwegian), theme (dark by default, light), show the date (on by default), style (Classic by default), accent color of the bars (White by default, which is black in the light theme; Red, Green, Blue, Purple), show the week number (off by default; it is a part of the date), when the phone disconnects (Icon by default). A change applies at once.
+- A lost phone, without vibration: Off; Hour – the hour is gray, in Banner its bar instead, with or without the date; Icon – a Bluetooth sign with a slash at the right of the date bar; Corner – a triangle in its lower right corner; Outline – the bar is not filled and the date has the accent color. Without the date, Icon and Outline show the icon and Corner the triangle in the lower right corner of the screen.
+- Settings: language (English by default, Norwegian), theme (dark by default, light), show the date (on by default), style (Classic by default), accent color of the bars (White by default, which is black in the light theme; Red, Green, Blue, Purple), show the week number (off by default; it is a part of the date), when the phone disconnects (Hour by default). A change applies at once.
 
 ## Architecture
 
@@ -268,7 +268,7 @@ The actual state, updated in the same commit as the code.
 - `modules/date_core.c` – the date as a short uppercase line in both languages
 - `modules/layout_core.c` – the positions of the lines and bars; each style is a row of data in `STYLES`
 - `modules/week_core.c` – the ISO 8601 week number
-- `modules/color_core.c` – the accent colors of both themes, and black or white text by contrast; every accent has a contrast of at least 4.5 with the background, and any two in one theme are at least 20 apart in CIEDE2000, both as they are and as the display shows them (the color correction of `pebble screenshot`)
+- `modules/color_core.c` – the accent colors of both themes, and black or white text by contrast; every accent has a contrast of at least 4.5 with the background, and any two in one theme are at least 20 apart in CIEDE2000, both as they are and as the display shows them (the color correction of `pebble screenshot`); the grays of the Hour mode keep to the same limits, except that LightGray on the display is 19.7 from white
 - `modules/phone_link.c` – whether the phone is connected
 - `modules/settings.c` – the settings: storage and AppMessage
 
@@ -286,9 +286,9 @@ Barlow Semi Condensed (OFL, `resources/BarlowSemiCondensed-OFL.txt`): bold 44 fo
 
 The watch is the source of truth. All values are int32.
 
-- phone to watch: `REQUEST_SETTINGS` (1) when PebbleKit JS starts, or the changed ones of `LANGUAGE` (0 English, 1 Norwegian), `THEME` (0 dark, 1 light), `SHOW_DATE` (0, 1), `STYLE` (0 Classic, 1 Split, 2 Banner), `ACCENT` (0-4, `Accent` in `color_core.h`), `SHOW_WEEK` (0, 1), `PHONE_LOST` (0 off, 1 icon, 2 corner, 3 outline); three attempts 1 s apart
+- phone to watch: `REQUEST_SETTINGS` (1) when PebbleKit JS starts, or the changed ones of `LANGUAGE` (0 English, 1 Norwegian), `THEME` (0 dark, 1 light), `SHOW_DATE` (0, 1), `STYLE` (0 Classic, 1 Split, 2 Banner), `ACCENT` (0-4, `Accent` in `color_core.h`), `SHOW_WEEK` (0, 1), `PHONE_LOST` (0 off, 1 icon, 2 corner, 3 outline, 4 hour); three attempts 1 s apart
 - watch to phone: all settings, in answer to every message; a value out of range is ignored
-- the page result: `encodeURIComponent` of `{"language":0,"theme":0,"showDate":1,"style":0,"accent":0,"showWeek":0,"phoneLost":1}`
+- the page result: `encodeURIComponent` of `{"language":0,"theme":0,"showDate":1,"style":0,"accent":0,"showWeek":0,"phoneLost":4}`
 
 ## Storage
 
@@ -298,7 +298,7 @@ Watch, int32, written when a setting changes: 1 – schema (1), 2 – language, 
 
 - The system Bitham 42 and 30 fonts have no ø and æ; Gothic 28 Bold has ø, æ and å (emulator).
 - Quick View leaves 200×169 of the screen (emulator), 169 = 3 × 45 + a 2 px gap + the 32 px date bar. Without Quick View the bar is 34 px.
-- `pebble emu-bt-connection` does not change the connection on emery with SDK 4.44: no event comes and `connection_service_peek_*` stay true. To lose the phone in the emulator, build with `KLOKKA_FAKE_PHONE_LINK=1 pebble build`: then `pebble emu-tap` switches the state. A plain `pebble build` has no tap subscription; build again without the variable before anything else.
+- `pebble emu-bt-connection` does not change the connection on emery with SDK 4.44: no event comes and `connection_service_peek_*` stay true. To lose the phone in the emulator, build with `KLOKKA_FAKE_PHONE_LINK=1 pebble build`: then `pebble emu-tap` switches the state; with `KLOKKA_FAKE_PHONE_LINK=lost` the app starts without the phone. A plain `pebble build` has no tap subscription; build again without the variable before anything else.
 
 Test scenarios:
 - The widest lines with Quick View in both languages: 17:37, 18:58, 23:57 in English 24h, 16:56 in Norwegian 24h.

@@ -63,11 +63,30 @@ static GColor s_background;
 static GColor s_foreground;
 static GColor s_accent;
 static GColor s_on_accent;
+static GColor s_hour_bar_color;
 static bool s_date_outlined;
+static bool s_hour_gray;
 
 // The height of the screen above Timeline Quick View.
 static int prv_visible_height(void) {
   return layer_get_unobstructed_bounds(window_get_root_layer(s_window)).size.h;
+}
+
+static void prv_color_hour(void) {
+  bool on_bar = layer_get_frame(s_hour_bar).size.h > 0;
+  bool dark = settings_get(SETTING_THEME) == THEME_DARK;
+  GColor bar = s_accent;
+  GColor text = s_foreground;
+  if (s_hour_gray) {
+    bar.argb = color_lost_hour_bar(dark);
+    text.argb = color_lost_hour_text(dark);
+  }
+  if (on_bar) {
+    text.argb = color_text_over(bar.argb);
+  }
+  s_hour_bar_color = bar;
+  layer_mark_dirty(s_hour_bar);
+  text_layer_set_text_color(s_line_layers[0], text);
 }
 
 // Places everything into the top ``height`` pixels of the screen.
@@ -84,7 +103,7 @@ static void prv_layout(int height) {
     layer_set_frame(text_layer_get_layer(s_line_layers[i]), GRect(MARGIN_X, y, size.w - MARGIN_X, LINE_BOX_H));
   }
   layer_set_frame(s_hour_bar, GRect(0, layout.hour.y, size.w, layout.hour.h));
-  text_layer_set_text_color(s_line_layers[0], layout.hour.h ? s_on_accent : s_foreground);
+  prv_color_hour();
   layer_set_frame(s_date_bar, GRect(0, layout.date.y, size.w, layout.date.h));
   layer_set_hidden(s_date_bar, layout.date.h == 0);
   int date_y = layout.date.h / 2 + DATE_TEXT_Y;
@@ -142,13 +161,14 @@ static void prv_unobstructed_did_change(void *context) {
   prv_layout_now();
 }
 
-static void prv_draw_bar(Layer *layer, GContext *ctx) {
-  graphics_context_set_fill_color(ctx, s_accent);
+static void prv_draw_hour_bar(Layer *layer, GContext *ctx) {
+  graphics_context_set_fill_color(ctx, s_hour_bar_color);
   graphics_fill_rect(ctx, layer_get_bounds(layer), 0, GCornerNone);
 }
 
 static void prv_draw_date_bar(Layer *layer, GContext *ctx) {
-  prv_draw_bar(layer, ctx);
+  graphics_context_set_fill_color(ctx, s_accent);
+  graphics_fill_rect(ctx, layer_get_bounds(layer), 0, GCornerNone);
   if (s_date_outlined) {
     graphics_context_set_fill_color(ctx, s_background);
     graphics_fill_rect(ctx, grect_crop(layer_get_bounds(layer), OUTLINE_W), 0, GCornerNone);
@@ -178,10 +198,12 @@ static void prv_draw_mark(Layer *layer, GContext *ctx) {
 
 void main_window_show_phone_link(void) {
   int mode = phone_link_is_lost() ? settings_get(SETTING_PHONE_LOST) : PHONE_LOST_OFF;
+  s_hour_gray = mode == PHONE_LOST_HOUR;
+  prv_color_hour();
   s_date_outlined = mode == PHONE_LOST_OUTLINE && settings_get(SETTING_SHOW_DATE);
   text_layer_set_text_color(s_date_layer, s_date_outlined ? s_accent : s_on_accent);
   layer_mark_dirty(s_date_bar);
-  layer_set_hidden(s_mark_layer, mode == PHONE_LOST_OFF || s_date_outlined);
+  layer_set_hidden(s_mark_layer, mode == PHONE_LOST_OFF || s_hour_gray || s_date_outlined);
   layer_mark_dirty(s_mark_layer);
 }
 
@@ -196,7 +218,6 @@ static void prv_apply_theme(void) {
   for (int i = 1; i < LAYOUT_LINE_COUNT; i++) {
     text_layer_set_text_color(s_line_layers[i], s_foreground);
   }
-  layer_mark_dirty(s_hour_bar);
   main_window_show_phone_link();
 }
 
@@ -215,7 +236,7 @@ static void prv_window_load(Window *window) {
   s_light_font = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_LIGHT_44));
 
   s_hour_bar = layer_create(GRectZero);
-  layer_set_update_proc(s_hour_bar, prv_draw_bar);
+  layer_set_update_proc(s_hour_bar, prv_draw_hour_bar);
   layer_add_child(root, s_hour_bar);
 
   for (int i = 0; i < LAYOUT_LINE_COUNT; i++) {

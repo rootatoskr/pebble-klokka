@@ -48,6 +48,12 @@ static double prv_seen_luminance(Rgb c) {
   return 0.2126 * prv_linear(c.r) + 0.7152 * prv_linear(c.g) + 0.0722 * prv_linear(c.b);
 }
 
+static double prv_seen_contrast(Rgb a, Rgb b) {
+  double x = prv_seen_luminance(a) + 0.05;
+  double y = prv_seen_luminance(b) + 0.05;
+  return x > y ? x / y : y / x;
+}
+
 static Lab prv_lab(Rgb c) {
   double r = prv_linear(c.r);
   double g = prv_linear(c.g);
@@ -153,9 +159,44 @@ static void test_accent_distance(void) {
   }
 }
 
+// The gray hour of a lost phone against the usual one and the background.
+static void test_lost_hour(void) {
+  const Rgb seen_dark_gray = {84, 84, 84};
+  const Rgb seen_light_gray = {171, 171, 171};
+  for (int dark = 0; dark < 2; dark++) {
+    uint8_t background = dark ? COLOR_BLACK : COLOR_WHITE;
+    uint8_t usual = dark ? COLOR_WHITE : COLOR_BLACK;
+    uint8_t text = color_lost_hour_text(dark);
+    uint8_t bar = color_lost_hour_bar(dark);
+    Rgb seen_text = text == COLOR_LIGHT_GRAY ? seen_light_gray : seen_dark_gray;
+    Rgb seen_bar = bar == COLOR_LIGHT_GRAY ? seen_light_gray : seen_dark_gray;
+
+    CHECK(prv_contrast(text, background) >= 45);
+    CHECK(prv_seen_contrast(seen_text, prv_rgb(background)) >= 4.5);
+    double own = prv_distance(prv_lab(prv_rgb(text)), prv_lab(prv_rgb(usual)));
+    double seen = prv_distance(prv_lab(seen_text), prv_lab(prv_rgb(usual)));
+    CHECK(own >= MIN_DISTANCE);
+    // LightGray is the only gray that is readable on black, and the display shows it 19.7 from white.
+    CHECK(seen >= (dark ? 19.7 : MIN_DISTANCE));
+    printf("%s gray hour: %.2f, on the display %.2f\n", dark ? "dark" : "light", own, seen);
+
+    uint8_t over = color_text_over(bar);
+    CHECK(prv_contrast(over, bar) >= 45);
+    CHECK(prv_seen_contrast(prv_rgb(over), seen_bar) >= 4.5);
+    for (int a = 0; a < ACCENT_COUNT; a++) {
+      own = prv_distance(prv_lab(prv_rgb(bar)), prv_lab(prv_rgb(color_accent(a, dark))));
+      seen = prv_distance(prv_lab(seen_bar), prv_lab(SEEN[dark][a]));
+      CHECK(own >= MIN_DISTANCE);
+      CHECK(seen >= MIN_DISTANCE);
+      printf("%s gray bar - %s: %.1f, on the display %.1f\n", dark ? "dark" : "light", NAMES[a], own, seen);
+    }
+  }
+}
+
 void run_color_core_tests(void) {
   RUN(test_text_over);
   RUN(test_accent_contrast);
   RUN(test_distance_formula);
   RUN(test_accent_distance);
+  RUN(test_lost_hour);
 }

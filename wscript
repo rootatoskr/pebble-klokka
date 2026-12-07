@@ -27,9 +27,13 @@ def configure(ctx):
     # binutils report on every link. Nothing in the app can change that.
     for platform in ctx.env.TARGET_PLATFORMS:
         ctx.all_envs[platform].append_value('LINKFLAGS', ['-Wl,--no-warn-rwx-segments'])
-        # For the emulator only: a tap switches the connection with the phone.
-        if os.environ.get('KLOKKA_FAKE_PHONE_LINK'):
+        # For the emulator only: a tap switches the connection with the phone, lost at launch if
+        # the variable is ``lost``.
+        fake_link = os.environ.get('KLOKKA_FAKE_PHONE_LINK')
+        if fake_link:
             ctx.all_envs[platform].append_value('DEFINES', ['FAKE_PHONE_LINK'])
+        if fake_link == 'lost':
+            ctx.all_envs[platform].append_value('DEFINES', ['FAKE_PHONE_LOST'])
 
 
 def build(ctx):
