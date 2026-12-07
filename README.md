@@ -25,7 +25,7 @@ On the settings page in the Pebble app on the phone:
 - Accent color of the bars: White (black in the light theme), Red, Green, Blue or Purple; darker in the light theme.
 - Show the date: on or off.
 - Show the week number (ISO 8601): on or off.
-- When the phone disconnects: Off, Hour (the hour turns gray), Icon, Corner or Outline.
+- When the phone disconnects: Off, Icon, Corner or Outline.
 
 ## Building
 

@@ -39,7 +39,7 @@ test('the defaults', function() {
     style: 0,
     accent: 0,
     showWeek: 0,
-    phoneLost: 4
+    phoneLost: 1
   });
 });
 

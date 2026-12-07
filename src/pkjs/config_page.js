@@ -57,12 +57,7 @@ var OPTIONS = {
   theme: ['Dark', 'Light'],
   style: ['Classic', 'Split', 'Banner'],
   accent: ['White (black in the light theme)', 'Red', 'Green', 'Blue', 'Purple'],
-  phoneLost: ['Off', 'Icon', 'Corner', 'Outline', 'Hour']
-};
-
-// The order on the page where it is not that of the values.
-var ORDER = {
-  phoneLost: [0, 4, 1, 2, 3]
+  phoneLost: ['Off', 'Icon', 'Corner', 'Outline']
 };
 
 var BODY = [
@@ -79,7 +74,7 @@ var BODY = [
   '<button id="save">Save</button>'
 ].join('');
 
-// Runs inside the page. ``state``, ``OPTIONS`` and ``ORDER`` are defined before it.
+// Runs inside the page. ``state`` and ``OPTIONS`` are defined before it.
 function pageMain() {
   var settings = JSON.parse(JSON.stringify(state.settings));
   var notLoaded = document.getElementById('not-loaded');
@@ -87,11 +82,10 @@ function pageMain() {
 
   Object.keys(OPTIONS).forEach(function(name) {
     var select = document.getElementById(name);
-    var order = ORDER[name] || Object.keys(OPTIONS[name]);
-    order.forEach(function(value) {
+    OPTIONS[name].forEach(function(label, value) {
       var option = document.createElement('option');
       option.value = String(value);
-      option.textContent = OPTIONS[name][value];
+      option.textContent = label;
       select.appendChild(option);
     });
     select.value = String(settings[name]);
@@ -131,7 +125,6 @@ function buildUrl(state) {
     '<title>Klokka</title><style>' + STYLE + '</style></head><body>' + BODY +
     '<script>var state=' + JSON.stringify(state) + ';' +
     'var OPTIONS=' + JSON.stringify(OPTIONS) + ';' +
-    'var ORDER=' + JSON.stringify(ORDER) + ';' +
     '(' + pageMain.toString() + ')();</script></body></html>';
   return 'data:text/html;charset=utf-8;base64,' + utf8ToBase64(html, BASE64_ALPHABET);
 }
