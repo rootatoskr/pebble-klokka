@@ -269,6 +269,7 @@ The actual state, updated in the same commit as the code.
 - `modules/layout_core.c` – the positions of the lines and bars; each style is a row of data in `STYLES`
 - `modules/week_core.c` – the ISO 8601 week number
 - `modules/color_core.c` – the accent colors of both themes, and black or white text by contrast; every accent has a contrast of at least 4.5 with the background, and any two in one theme are at least 20 apart in CIEDE2000, both as they are and as the display shows them (the color correction of `pebble screenshot`); the grays of the Hour mode keep to the same limits, except that LightGray on the display is 19.7 from white
+- `modules/mark_core.c` – the icon and the sizes of the marks of a lost phone, on the date bar and, bigger, without the date
 - `modules/phone_link.c` – whether the phone is connected
 - `modules/settings.c` – the settings: storage and AppMessage
 

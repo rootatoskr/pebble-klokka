@@ -3,12 +3,16 @@
 
 #include "font_ink.h"
 #include "layout_core.h"
+#include "mark_core.h"
 #include "runner.h"
 
 #define SCREEN_W 200
 #define SCREEN_H 228
 #define QUICK_VIEW_H 169
 #define MARGIN_X 4
+// WED 10 MAR W10 in Gothic 28 Bold.
+#define WIDEST_DATE 162
+#define QUICK_VIEW_DATE_H 32
 
 static int prv_is(Style style, Language language, bool show_date, int height, int hour, int first, int second,
                   int date_y, int date_h, int hour_h) {
@@ -109,6 +113,52 @@ static void prv_check(const Layout *l, const Words *words, int height, int *min_
   *min_gap = gap < *min_gap ? gap : *min_gap;
 }
 
+static void prv_check_icon(const Mark *mark) {
+  for (int y = 0; y < mark->icon_h; y++) {
+    CHECK((int)strlen(mark->icon[y]) == mark->icon_w);
+  }
+}
+
+static void test_marks_on_bar(void) {
+  prv_check_icon(&MARK_ON_BAR);
+  prv_check_icon(&MARK_ON_SCREEN);
+  int date_right = (SCREEN_W + WIDEST_DATE) / 2;
+  CHECK(MARK_ON_BAR.margin >= 2);
+  CHECK(SCREEN_W - MARK_ON_BAR.margin - MARK_ON_BAR.icon_w - date_right >= 3);
+  CHECK((QUICK_VIEW_DATE_H - MARK_ON_BAR.icon_h) / 2 >= 4);
+  CHECK(SCREEN_W - MARK_ON_BAR.corner > date_right);
+}
+
+// Without the date the marks must not touch any line of the time, whichever they are.
+static void test_marks_without_date(void) {
+  static const int heights[] = {SCREEN_H, QUICK_VIEW_H};
+  int icon_space = MARK_ON_SCREEN.margin + MARK_ON_SCREEN.icon_w;
+  int icon_rows = MARK_ON_SCREEN.margin + MARK_ON_SCREEN.icon_h;
+  int checked = 0;
+  for (int style = 0; style < STYLE_COUNT; style++) {
+    for (int state = 0; state < 8; state++) {
+      Language language = (Language)(state & 1);
+      int height = heights[state >> 2];
+      Layout l;
+      layout_make(&l, (Style)style, language, false, SCREEN_H, height);
+      for (int t = 0; t < 1440; t++) {
+        Words words;
+        words_from_time(&words, language, state & 2, t / 60, t % 60);
+        for (int i = 0; i < LAYOUT_LINE_COUNT; i++) {
+          const char *text = i == 0 ? words.hour : words.minutes[i - 1];
+          Ink line = prv_measure(text, i > 0 ? LIGHT_44_INK : words.long_hour ? BOLD_36_INK : BOLD_44_INK);
+          int right = MARGIN_X + line.advance;
+          int bottom = *text ? l.baselines[i] + line.descent : 0;
+          CHECK(bottom < height - icon_rows || right < SCREEN_W - icon_space);
+          CHECK(bottom < height - MARK_ON_SCREEN.corner || right < SCREEN_W - MARK_ON_SCREEN.corner);
+        }
+        checked++;
+      }
+    }
+  }
+  printf("%d layouts without the date checked with the marks\n", checked);
+}
+
 static void test_every_minute_fits(void) {
   static const int heights[] = {SCREEN_H, QUICK_VIEW_H};
   int checked = 0;
@@ -140,4 +190,6 @@ void run_layout_core_tests(void) {
   RUN(test_split);
   RUN(test_banner);
   RUN(test_every_minute_fits);
+  RUN(test_marks_on_bar);
+  RUN(test_marks_without_date);
 }

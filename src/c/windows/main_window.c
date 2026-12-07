@@ -5,6 +5,7 @@
 #include "../modules/color_core.h"
 #include "../modules/date_core.h"
 #include "../modules/layout_core.h"
+#include "../modules/mark_core.h"
 #include "../modules/phone_link.h"
 #include "../modules/settings.h"
 #include "../modules/week_core.h"
@@ -20,31 +21,8 @@
 #define DATE_TEXT_Y -19
 // The mark of a lost phone is at the right edge of the date bar, or of the screen's bottom.
 #define MARK_W 24
-#define MARK_NO_DATE_H 23
-#define ICON_W 9
-#define ICON_H 15
-#define ICON_MARGIN 4
-#define CORNER_SIZE 12
+#define MARK_NO_DATE_H 36
 #define OUTLINE_W 2
-
-// The Bluetooth sign with a slash.
-static const char *const ICON[ICON_H] = {
-    "#........",
-    ".#..#....",
-    ".#..##...",
-    "..#.#.#..",
-    ".##.#..#.",
-    "..###.#..",
-    "...###...",
-    "....#....",
-    "...###...",
-    "..#.###..",
-    ".#..#.##.",
-    "....#.#..",
-    "....##.#.",
-    "....#..#.",
-    "........#",
-};
 
 static Window *s_window;
 static TextLayer *s_line_layers[LAYOUT_LINE_COUNT];
@@ -177,19 +155,22 @@ static void prv_draw_date_bar(Layer *layer, GContext *ctx) {
 
 static void prv_draw_mark(Layer *layer, GContext *ctx) {
   GSize size = layer_get_bounds(layer).size;
-  GColor color = settings_get(SETTING_SHOW_DATE) ? s_on_accent : s_accent;
+  bool on_bar = settings_get(SETTING_SHOW_DATE);
+  const Mark *mark = on_bar ? &MARK_ON_BAR : &MARK_ON_SCREEN;
+  GColor color = on_bar ? s_on_accent : s_accent;
   graphics_context_set_fill_color(ctx, color);
   graphics_context_set_stroke_color(ctx, color);
   if (settings_get(SETTING_PHONE_LOST) == PHONE_LOST_CORNER) {
-    for (int i = 1; i <= CORNER_SIZE; i++) {
-      graphics_fill_rect(ctx, GRect(size.w - i, size.h - CORNER_SIZE + i - 1, i, 1), 0, GCornerNone);
+    for (int i = 1; i <= mark->corner; i++) {
+      graphics_fill_rect(ctx, GRect(size.w - i, size.h - mark->corner + i - 1, i, 1), 0, GCornerNone);
     }
     return;
   }
-  GPoint origin = GPoint(size.w - ICON_MARGIN - ICON_W, (size.h - ICON_H) / 2);
-  for (int y = 0; y < ICON_H; y++) {
-    for (int x = 0; x < ICON_W; x++) {
-      if (ICON[y][x] == '#') {
+  int icon_y = on_bar ? (size.h - mark->icon_h) / 2 : size.h - mark->margin - mark->icon_h;
+  GPoint origin = GPoint(size.w - mark->margin - mark->icon_w, icon_y);
+  for (int y = 0; y < mark->icon_h; y++) {
+    for (int x = 0; x < mark->icon_w; x++) {
+      if (mark->icon[y][x] == '#') {
         graphics_draw_pixel(ctx, GPoint(origin.x + x, origin.y + y));
       }
     }

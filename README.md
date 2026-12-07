@@ -56,6 +56,7 @@ node --test tests/
   - `week_core.c` - the week number
   - `layout_core.c` - the positions of the lines and bars in every style
   - `color_core.c` - the accent colors and the text color on them
+  - `mark_core.c` - the marks of a lost phone
   - `phone_link.c` - whether the phone is connected
   - `settings.c` - the settings: storage and messages from the phone
 - `src/pkjs/` - the phone code:
