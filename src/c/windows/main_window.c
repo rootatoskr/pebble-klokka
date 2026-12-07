@@ -38,6 +38,11 @@ static int prv_line_count(void) {
   return s_language == LANGUAGE_ENGLISH ? LINE_COUNT : LINE_COUNT - 1;
 }
 
+// The height of the screen above Timeline Quick View.
+static int prv_visible_height(void) {
+  return layer_get_unobstructed_bounds(window_get_root_layer(s_window)).size.h;
+}
+
 // Places everything into the top ``height`` pixels of the screen.
 static void prv_layout(int height) {
   GRect bounds = layer_get_bounds(window_get_root_layer(s_window));
@@ -60,7 +65,7 @@ static void prv_layout(int height) {
 }
 
 static void prv_layout_now(void) {
-  prv_layout(layer_get_bounds(window_get_root_layer(s_window)).size.h);
+  prv_layout(prv_visible_height());
 }
 
 static void prv_set_line(int index, char *shown, const char *text) {
@@ -93,6 +98,18 @@ static void prv_show_time(struct tm *now) {
 
 static void prv_tick(struct tm *now, TimeUnits units_changed) {
   prv_show_time(now);
+}
+
+// Quick View slides in over the screen: make room before it starts and take the room back after it
+// has gone, so it never covers anything.
+static void prv_unobstructed_will_change(GRect final_area, void *context) {
+  if (final_area.size.h < prv_visible_height()) {
+    prv_layout(final_area.size.h);
+  }
+}
+
+static void prv_unobstructed_did_change(void *context) {
+  prv_layout_now();
 }
 
 static void prv_draw_date_bar(Layer *layer, GContext *ctx) {
@@ -141,9 +158,14 @@ static void prv_window_load(Window *window) {
   time_t now = time(NULL);
   prv_show_time(localtime(&now));
   tick_timer_service_subscribe(MINUTE_UNIT, prv_tick);
+  unobstructed_area_service_subscribe((UnobstructedAreaHandlers){
+      .will_change = prv_unobstructed_will_change,
+      .did_change = prv_unobstructed_did_change,
+  }, NULL);
 }
 
 static void prv_window_unload(Window *window) {
+  unobstructed_area_service_unsubscribe();
   tick_timer_service_unsubscribe();
   text_layer_destroy(s_date_layer);
   layer_destroy(s_date_bar);
