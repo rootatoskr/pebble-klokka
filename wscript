@@ -3,6 +3,7 @@
 #
 # Feel free to customize this to your needs.
 #
+import os
 import os.path
 
 top = '.'
@@ -26,6 +27,9 @@ def configure(ctx):
     # binutils report on every link. Nothing in the app can change that.
     for platform in ctx.env.TARGET_PLATFORMS:
         ctx.all_envs[platform].append_value('LINKFLAGS', ['-Wl,--no-warn-rwx-segments'])
+        # For the emulator only: a tap switches the connection with the phone.
+        if os.environ.get('KLOKKA_FAKE_PHONE_LINK'):
+            ctx.all_envs[platform].append_value('DEFINES', ['FAKE_PHONE_LINK'])
 
 
 def build(ctx):

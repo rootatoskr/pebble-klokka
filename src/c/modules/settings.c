@@ -21,6 +21,7 @@ static const Field FIELDS[SETTING_COUNT] = {
     [SETTING_STYLE] = {STYLE_COUNT, STYLE_CLASSIC},
     [SETTING_ACCENT] = {ACCENT_COUNT, ACCENT_WHITE},
     [SETTING_SHOW_WEEK] = {2, 0},
+    [SETTING_PHONE_LOST] = {PHONE_LOST_COUNT, PHONE_LOST_ICON},
 };
 
 static int s_values[SETTING_COUNT];
@@ -35,6 +36,7 @@ static uint32_t prv_message_key(Setting setting) {
       [SETTING_STYLE] = MESSAGE_KEY_STYLE,
       [SETTING_ACCENT] = MESSAGE_KEY_ACCENT,
       [SETTING_SHOW_WEEK] = MESSAGE_KEY_SHOW_WEEK,
+      [SETTING_PHONE_LOST] = MESSAGE_KEY_PHONE_LOST,
   };
   return keys[setting];
 }

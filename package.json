@@ -26,7 +26,8 @@
       "SHOW_DATE",
       "STYLE",
       "ACCENT",
-      "SHOW_WEEK"
+      "SHOW_WEEK",
+      "PHONE_LOST"
     ],
     "resources": {
       "media": [

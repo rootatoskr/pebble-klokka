@@ -10,6 +10,7 @@ typedef enum {
   SETTING_STYLE,
   SETTING_ACCENT,
   SETTING_SHOW_WEEK,
+  SETTING_PHONE_LOST,
   SETTING_COUNT
 } Setting;
 
@@ -18,6 +19,15 @@ typedef enum {
   THEME_LIGHT,
   THEME_COUNT
 } Theme;
+
+// How to show that the phone is disconnected.
+typedef enum {
+  PHONE_LOST_OFF,
+  PHONE_LOST_ICON,
+  PHONE_LOST_CORNER,
+  PHONE_LOST_OUTLINE,
+  PHONE_LOST_COUNT
+} PhoneLost;
 
 typedef void (*SettingsChangeHandler)(void);
 

@@ -14,7 +14,9 @@ var FIELDS = [
   {name: 'style', key: 'STYLE', max: 2, def: 0},
   // In the order of ``Accent`` in color_core.h.
   {name: 'accent', key: 'ACCENT', max: 7, def: 0},
-  {name: 'showWeek', key: 'SHOW_WEEK', max: 1, def: 0}
+  {name: 'showWeek', key: 'SHOW_WEEK', max: 1, def: 0},
+  // 0 = off, 1 = icon, 2 = corner, 3 = outline.
+  {name: 'phoneLost', key: 'PHONE_LOST', max: 3, def: 1}
 ];
 
 function defaults() {

@@ -5,6 +5,7 @@
 #include "../modules/color_core.h"
 #include "../modules/date_core.h"
 #include "../modules/layout_core.h"
+#include "../modules/phone_link.h"
 #include "../modules/settings.h"
 #include "../modules/week_core.h"
 #include "../modules/words_core.h"
@@ -17,12 +18,40 @@
 #define LONG_HOUR_DROP 8
 // The top of the date's text box from the middle of the bar.
 #define DATE_TEXT_Y -19
+// The mark of a lost phone is at the right edge of the date bar, or of the screen's bottom.
+#define MARK_W 24
+#define MARK_NO_DATE_H 23
+#define ICON_W 9
+#define ICON_H 15
+#define ICON_MARGIN 4
+#define CORNER_SIZE 12
+#define OUTLINE_W 2
+
+// The Bluetooth sign with a slash.
+static const char *const ICON[ICON_H] = {
+    "#........",
+    ".#..#....",
+    ".#..##...",
+    "..#.#.#..",
+    ".##.#..#.",
+    "..###.#..",
+    "...###...",
+    "....#....",
+    "...###...",
+    "..#.###..",
+    ".#..#.##.",
+    "....#.#..",
+    "....##.#.",
+    "....#..#.",
+    "........#",
+};
 
 static Window *s_window;
 static TextLayer *s_line_layers[LAYOUT_LINE_COUNT];
 static Layer *s_hour_bar;
 static Layer *s_date_bar;
 static TextLayer *s_date_layer;
+static Layer *s_mark_layer;
 static GFont s_bold_font;
 static GFont s_long_hour_font;
 static GFont s_light_font;
@@ -34,6 +63,7 @@ static GColor s_background;
 static GColor s_foreground;
 static GColor s_accent;
 static GColor s_on_accent;
+static bool s_date_outlined;
 
 // The height of the screen above Timeline Quick View.
 static int prv_visible_height(void) {
@@ -59,6 +89,8 @@ static void prv_layout(int height) {
   layer_set_hidden(s_date_bar, layout.date.h == 0);
   int date_y = layout.date.h / 2 + DATE_TEXT_Y;
   layer_set_frame(text_layer_get_layer(s_date_layer), GRect(0, date_y, size.w, layout.date.h - date_y));
+  Bar mark = layout.date.h ? layout.date : (Bar){height - MARK_NO_DATE_H, MARK_NO_DATE_H};
+  layer_set_frame(s_mark_layer, GRect(size.w - MARK_W, mark.y, MARK_W, mark.h));
 }
 
 static void prv_layout_now(void) {
@@ -115,6 +147,44 @@ static void prv_draw_bar(Layer *layer, GContext *ctx) {
   graphics_fill_rect(ctx, layer_get_bounds(layer), 0, GCornerNone);
 }
 
+static void prv_draw_date_bar(Layer *layer, GContext *ctx) {
+  prv_draw_bar(layer, ctx);
+  if (s_date_outlined) {
+    graphics_context_set_fill_color(ctx, s_background);
+    graphics_fill_rect(ctx, grect_crop(layer_get_bounds(layer), OUTLINE_W), 0, GCornerNone);
+  }
+}
+
+static void prv_draw_mark(Layer *layer, GContext *ctx) {
+  GSize size = layer_get_bounds(layer).size;
+  GColor color = settings_get(SETTING_SHOW_DATE) ? s_on_accent : s_accent;
+  graphics_context_set_fill_color(ctx, color);
+  graphics_context_set_stroke_color(ctx, color);
+  if (settings_get(SETTING_PHONE_LOST) == PHONE_LOST_CORNER) {
+    for (int i = 1; i <= CORNER_SIZE; i++) {
+      graphics_fill_rect(ctx, GRect(size.w - i, size.h - CORNER_SIZE + i - 1, i, 1), 0, GCornerNone);
+    }
+    return;
+  }
+  GPoint origin = GPoint(size.w - ICON_MARGIN - ICON_W, (size.h - ICON_H) / 2);
+  for (int y = 0; y < ICON_H; y++) {
+    for (int x = 0; x < ICON_W; x++) {
+      if (ICON[y][x] == '#') {
+        graphics_draw_pixel(ctx, GPoint(origin.x + x, origin.y + y));
+      }
+    }
+  }
+}
+
+void main_window_show_phone_link(void) {
+  int mode = phone_link_is_lost() ? settings_get(SETTING_PHONE_LOST) : PHONE_LOST_OFF;
+  s_date_outlined = mode == PHONE_LOST_OUTLINE && settings_get(SETTING_SHOW_DATE);
+  text_layer_set_text_color(s_date_layer, s_date_outlined ? s_accent : s_on_accent);
+  layer_mark_dirty(s_date_bar);
+  layer_set_hidden(s_mark_layer, mode == PHONE_LOST_OFF || s_date_outlined);
+  layer_mark_dirty(s_mark_layer);
+}
+
 static void prv_apply_theme(void) {
   bool dark = settings_get(SETTING_THEME) == THEME_DARK;
   s_background = dark ? GColorBlack : GColorWhite;
@@ -126,9 +196,8 @@ static void prv_apply_theme(void) {
   for (int i = 1; i < LAYOUT_LINE_COUNT; i++) {
     text_layer_set_text_color(s_line_layers[i], s_foreground);
   }
-  text_layer_set_text_color(s_date_layer, s_on_accent);
   layer_mark_dirty(s_hour_bar);
-  layer_mark_dirty(s_date_bar);
+  main_window_show_phone_link();
 }
 
 void main_window_apply_settings(void) {
@@ -157,7 +226,7 @@ static void prv_window_load(Window *window) {
   }
 
   s_date_bar = layer_create(GRectZero);
-  layer_set_update_proc(s_date_bar, prv_draw_bar);
+  layer_set_update_proc(s_date_bar, prv_draw_date_bar);
   layer_add_child(root, s_date_bar);
 
   s_date_layer = text_layer_create(GRectZero);
@@ -165,6 +234,10 @@ static void prv_window_load(Window *window) {
   text_layer_set_font(s_date_layer, fonts_get_system_font(FONT_KEY_GOTHIC_28_BOLD));
   text_layer_set_text_alignment(s_date_layer, GTextAlignmentCenter);
   layer_add_child(s_date_bar, text_layer_get_layer(s_date_layer));
+
+  s_mark_layer = layer_create(GRectZero);
+  layer_set_update_proc(s_mark_layer, prv_draw_mark);
+  layer_add_child(root, s_mark_layer);
 
   main_window_apply_settings();
   tick_timer_service_subscribe(MINUTE_UNIT, prv_tick);
@@ -177,6 +250,7 @@ static void prv_window_load(Window *window) {
 static void prv_window_unload(Window *window) {
   unobstructed_area_service_unsubscribe();
   tick_timer_service_unsubscribe();
+  layer_destroy(s_mark_layer);
   text_layer_destroy(s_date_layer);
   layer_destroy(s_date_bar);
   for (int i = 0; i < LAYOUT_LINE_COUNT; i++) {

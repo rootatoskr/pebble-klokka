@@ -10,7 +10,8 @@ var KEYS = {
   SHOW_DATE: 10003,
   STYLE: 10004,
   ACCENT: 10005,
-  SHOW_WEEK: 10006
+  SHOW_WEEK: 10006,
+  PHONE_LOST: 10007
 };
 
 // Every field at its maximum.
@@ -31,7 +32,15 @@ function payload(settings, named) {
 }
 
 test('the defaults', function() {
-  assert.deepStrictEqual(logic.defaults(), {language: 0, theme: 0, showDate: 1, style: 0, accent: 0, showWeek: 0});
+  assert.deepStrictEqual(logic.defaults(), {
+    language: 0,
+    theme: 0,
+    showDate: 1,
+    style: 0,
+    accent: 0,
+    showWeek: 0,
+    phoneLost: 1
+  });
 });
 
 test('every field has its own message key', function() {

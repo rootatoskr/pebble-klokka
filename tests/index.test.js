@@ -12,7 +12,8 @@ var KEYS = {
   SHOW_DATE: 10003,
   STYLE: 10004,
   ACCENT: 10005,
-  SHOW_WEEK: 10006
+  SHOW_WEEK: 10006,
+  PHONE_LOST: 10007
 };
 
 // ``message_keys`` exists only inside the Pebble build; here it resolves to the numbers above.

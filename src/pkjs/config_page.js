@@ -56,7 +56,8 @@ var OPTIONS = {
   language: ['English', 'Norwegian (Bokm\u00e5l)'],
   theme: ['Dark', 'Light'],
   style: ['Classic', 'Split', 'Banner'],
-  accent: ['White', 'Red', 'Orange', 'Yellow', 'Green', 'Cyan', 'Blue', 'Pink']
+  accent: ['White', 'Red', 'Orange', 'Yellow', 'Green', 'Cyan', 'Blue', 'Pink'],
+  phoneLost: ['Off', 'Icon', 'Corner', 'Outline']
 };
 
 var BODY = [
@@ -69,6 +70,7 @@ var BODY = [
   '<label for="accent">Accent color</label><select id="accent"></select>',
   '<label class="choice"><input type="checkbox" id="showDate"><span>Show the date</span></label>',
   '<label class="choice"><input type="checkbox" id="showWeek"><span>Show the week number</span></label>',
+  '<label for="phoneLost">When the phone disconnects</label><select id="phoneLost"></select>',
   '<button id="save">Save</button>'
 ].join('');
 
