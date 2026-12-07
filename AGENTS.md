@@ -250,9 +250,9 @@ Never do:
 - The hour is a bold line, the minutes one or two light lines: English splits 21-59 in two ("forty" / "one"), Norwegian never ("førtien"), so the layout has three lines in English and two in Norwegian.
 - 12h or 24h as set on the watch, read every minute.
 - Full hours: "ten o'clock" in 12h and "thirteen hundred" in 24h; Norwegian "tretten null null". Minutes 1-9: "oh five", "null fem". Midnight in 24h: "zero", "null". The Norwegian hour 1 is "ett". Numbers: "sju", "tjue", "tretti".
-- The date bar at the bottom: "SUN 6 DEC", "SØN 6. DES".
+- The date bar at the bottom: "SUN 6 DEC", "SØN 6. DES"; with the ISO 8601 week number "SUN 6 DEC W49", "SØN 6. DES U49".
 - Styles: Classic (the date bar at the bottom), Split (the date bar between the hour and the minutes; without the date the same as Classic), Banner (the hour on a bar at the top, the date bar at the bottom).
-- Settings: language (English by default, Norwegian), theme (dark by default, light), show the date (on by default), style (Classic by default), accent color of the bars (White by default). A change applies at once.
+- Settings: language (English by default, Norwegian), theme (dark by default, light), show the date (on by default), style (Classic by default), accent color of the bars (White by default), show the week number (off by default; it is a part of the date). A change applies at once.
 
 ## Architecture
 
@@ -266,6 +266,7 @@ The actual state, updated in the same commit as the code.
 - `modules/words_core.c` – the time as lines of words in both languages and formats
 - `modules/date_core.c` – the date as a short uppercase line in both languages
 - `modules/layout_core.c` – the positions of the lines and bars; each style is a row of data in `STYLES`
+- `modules/week_core.c` – the ISO 8601 week number
 - `modules/color_core.c` – the accent colors of both themes, and black or white text by contrast; every accent has a contrast of at least 4.5 with the background
 - `modules/settings.c` – the settings: storage and AppMessage
 
@@ -283,13 +284,13 @@ Barlow Semi Condensed (OFL, `resources/BarlowSemiCondensed-OFL.txt`): bold 44 fo
 
 The watch is the source of truth. All values are int32.
 
-- phone to watch: `REQUEST_SETTINGS` (1) when PebbleKit JS starts, or the changed ones of `LANGUAGE` (0 English, 1 Norwegian), `THEME` (0 dark, 1 light), `SHOW_DATE` (0, 1), `STYLE` (0 Classic, 1 Split, 2 Banner), `ACCENT` (0-7, `Accent` in `color_core.h`); three attempts 1 s apart
+- phone to watch: `REQUEST_SETTINGS` (1) when PebbleKit JS starts, or the changed ones of `LANGUAGE` (0 English, 1 Norwegian), `THEME` (0 dark, 1 light), `SHOW_DATE` (0, 1), `STYLE` (0 Classic, 1 Split, 2 Banner), `ACCENT` (0-7, `Accent` in `color_core.h`), `SHOW_WEEK` (0, 1); three attempts 1 s apart
 - watch to phone: all settings, in answer to every message; a value out of range is ignored
-- the page result: `encodeURIComponent` of `{"language":0,"theme":0,"showDate":1,"style":0,"accent":0}`
+- the page result: `encodeURIComponent` of `{"language":0,"theme":0,"showDate":1,"style":0,"accent":0,"showWeek":0}`
 
 ## Storage
 
-Watch, int32, written when a setting changes: 1 – schema (1), 2 – language, 3 – theme, 4 – show the date, 5 – style, 6 – accent. A new setting only adds a key, and a missing key means the default, so the schema stays 1. Phone: localStorage `settings`, the last answer of the watch.
+Watch, int32, written when a setting changes: 1 – schema (1), 2 – language, 3 – theme, 4 – show the date, 5 – style, 6 – accent, 7 – show the week number. A new setting only adds a key, and a missing key means the default, so the schema stays 1. Phone: localStorage `settings`, the last answer of the watch.
 
 ## Verified facts of this app
 

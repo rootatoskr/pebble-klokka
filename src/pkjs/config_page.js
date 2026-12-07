@@ -68,6 +68,7 @@ var BODY = [
   '<label for="theme">Theme</label><select id="theme"></select>',
   '<label for="accent">Accent color</label><select id="accent"></select>',
   '<label class="choice"><input type="checkbox" id="showDate"><span>Show the date</span></label>',
+  '<label class="choice"><input type="checkbox" id="showWeek"><span>Show the week number</span></label>',
   '<button id="save">Save</button>'
 ].join('');
 
@@ -91,7 +92,7 @@ function pageMain() {
     });
   });
 
-  ['showDate'].forEach(function(name) {
+  ['showDate', 'showWeek'].forEach(function(name) {
     var box = document.getElementById(name);
     box.checked = settings[name] === 1;
     box.addEventListener('change', function() {

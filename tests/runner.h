@@ -18,6 +18,7 @@ extern const char *g_test;
 void run_color_core_tests(void);
 void run_date_core_tests(void);
 void run_layout_core_tests(void);
+void run_week_core_tests(void);
 void run_words_core_tests(void);
 void run_test(const char *name, void (*fn)(void));
 

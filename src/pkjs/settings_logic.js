@@ -13,7 +13,8 @@ var FIELDS = [
   // 0 = Classic, 1 = Split, 2 = Banner.
   {name: 'style', key: 'STYLE', max: 2, def: 0},
   // In the order of ``Accent`` in color_core.h.
-  {name: 'accent', key: 'ACCENT', max: 7, def: 0}
+  {name: 'accent', key: 'ACCENT', max: 7, def: 0},
+  {name: 'showWeek', key: 'SHOW_WEEK', max: 1, def: 0}
 ];
 
 function defaults() {

@@ -6,6 +6,7 @@
 #include "../modules/date_core.h"
 #include "../modules/layout_core.h"
 #include "../modules/settings.h"
+#include "../modules/week_core.h"
 #include "../modules/words_core.h"
 
 #define MARGIN_X 4
@@ -85,7 +86,8 @@ static void prv_show_time(struct tm *now) {
   }
 
   char date[DATE_SIZE];
-  date_format(date, sizeof(date), settings_get(SETTING_LANGUAGE), now->tm_wday, now->tm_mday, now->tm_mon);
+  int week = settings_get(SETTING_SHOW_WEEK) ? week_number(now->tm_year + 1900, now->tm_yday, now->tm_wday) : 0;
+  date_format(date, sizeof(date), settings_get(SETTING_LANGUAGE), now->tm_wday, now->tm_mday, now->tm_mon, week);
   if (strcmp(s_date, date) != 0) {
     strcpy(s_date, date);
     text_layer_set_text(s_date_layer, s_date);
