@@ -3,5 +3,8 @@
 ## 1.0.0 – Unreleased
 
 - Time in words in English or Norwegian, 12-hour or 24-hour.
-- The date at the bottom of the screen.
-- Settings on the phone: language, theme, show the date.
+- Three styles: Classic, Split and Banner.
+- The date, with the ISO 8601 week number if you like.
+- Dark and light themes, eight accent colors.
+- A mark when the phone disconnects.
+- Settings on the phone.

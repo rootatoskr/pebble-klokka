@@ -10,7 +10,9 @@ Current version: 1.0.0, history in [CHANGELOG.md](CHANGELOG.md).
 
 - Time in words: "ten forty one" or "ti førtien".
 - 12-hour or 24-hour time, as set on the watch.
-- The date at the bottom: "SUN 6 DEC" or "SØN 6. DES".
+- Three styles: the date at the bottom, the date between the hour and the minutes, or the hour on a bar.
+- The date: "SUN 6 DEC" or "SØN 6. DES", with the week number if you like.
+- A mark when the phone disconnects.
 - Makes room for Timeline Quick View.
 
 ## Settings
@@ -18,8 +20,12 @@ Current version: 1.0.0, history in [CHANGELOG.md](CHANGELOG.md).
 On the settings page in the Pebble app on the phone:
 
 - Language: English or Norwegian (Bokmål).
+- Style: Classic, Split or Banner.
 - Theme: dark or light.
+- Accent color of the bars: White, Red, Orange, Yellow, Green, Cyan, Blue or Pink; darker in the light theme.
 - Show the date: on or off.
+- Show the week number (ISO 8601): on or off.
+- When the phone disconnects: Off, Icon, Corner or Outline.
 
 ## Building
 
@@ -47,13 +53,17 @@ node --test tests/
   - `language_core.h` - the list of languages
   - `words_core.c` - the time in words
   - `date_core.c` - the date line
+  - `week_core.c` - the week number
+  - `layout_core.c` - the positions of the lines and bars in every style
+  - `color_core.c` - the accent colors and the text color on them
+  - `phone_link.c` - whether the phone is connected
   - `settings.c` - the settings: storage and messages from the phone
 - `src/pkjs/` - the phone code:
   - `index.js` - entry point, messages to the watch
   - `settings_logic.js` - validation and storage of the settings
   - `config_page.js` - the settings page
 - `resources/` - the fonts and their license, `BarlowSemiCondensed-OFL.txt`
-- `tests/` - host tests: C for the watch modules (`test_words_core.c` checks every minute of the day), Node.js for the phone code
+- `tests/` - host tests: C for the watch modules (`test_words_core.c` and `test_layout_core.c` check every minute of the day, with the letter sizes from `font_ink.h`), Node.js for the phone code
 - `local/` - working files, not in the repository
 
 ## License

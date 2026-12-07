@@ -303,4 +303,6 @@ Watch, int32, written when a setting changes: 1 – schema (1), 2 – language, 
 Test scenarios:
 - The widest lines with Quick View in both languages: 17:37, 18:58, 23:57 in English 24h, 16:56 in Norwegian 24h.
 - 18:58 in English 24h, dark theme, with Quick View: the tail of the "g" in "eight" must not touch the white date bar.
+- Banner in Norwegian 24h, 08:27, with Quick View: the "å" of "åtte" is 1 px below the top of the screen.
+- The widest date with the week number and the icon of a lost phone: WED 10 MAR W10 (10 March 2027).
 - Midnight: the date changes.
