@@ -15,6 +15,7 @@ extern const char *g_test;
     } \
   } while (0)
 
+void run_words_core_tests(void);
 void run_test(const char *name, void (*fn)(void));
 
 #define RUN(fn) run_test(#fn, fn)

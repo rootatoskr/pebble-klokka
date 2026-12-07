@@ -249,6 +249,8 @@ Never do:
 
 - `src/c/main.c` – pushes the window
 - `src/c/windows/main_window.c` – an empty window for now
+- `src/c/modules/language_core.h` – the list of languages
+- `src/c/modules/words_core.c` – the time as lines of words in both languages and formats
 
 ## Protocol
 
