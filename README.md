@@ -1,30 +1,25 @@
-<!-- Uncomment when store/banner-720x320.png exists:
-![<App Name>](store/banner-720x320.png)
--->
+# Klokka
 
-# <App Name>
+A watchface that tells the time in words, in English or Norwegian, with the date and no animations. Written for the Pebble Time 2 (emery).
 
-<One or two sentences: what the app does and for whom.> Written for the Pebble Time 2 (emery).
-
-<!-- Uncomment after publishing:
-**[Get it in the Pebble appstore](<store URL>)**
--->
+Inspired by Pebble's Sliding Text.
 
 Current version: 1.0.0, history in [CHANGELOG.md](CHANGELOG.md).
 
 ## Features
 
-- <What the user can do, one item per feature.>
-
-## Buttons
-
-- Up/Down: <action>.
-- Select: <action>.
-- Back: return to the watchface.
+- Time in words: "ten forty one" or "ti førtien".
+- 12-hour or 24-hour time, as set on the watch.
+- The date at the bottom: "SUN 06 DEC" or "SØN 06 DES".
+- Makes room for Timeline Quick View.
 
 ## Settings
 
-<What the settings page in the Pebble app on the phone offers. Remove this section if there is no page.>
+On the settings page in the Pebble app on the phone:
+
+- Language: English or Norwegian (Bokmål).
+- Theme: dark or light.
+- Show the date: on or off.
 
 ## Building
 
@@ -47,13 +42,13 @@ node --test tests/
 ## Project layout
 
 - `src/c/main.c` - entry point
-- `src/c/windows/main_window.c` - the main screen
+- `src/c/windows/main_window.c` - the screen
 - `src/c/modules/` - modules; `*_core.c` do not depend on the Pebble SDK
-- `src/pkjs/index.js` - the phone code
+- `src/pkjs/` - the phone code and the settings page
+- `resources/` - the fonts
 - `tests/` - host tests: C for the watch modules, Node.js for the phone code
-- `store/` - the appstore banner, icons, screenshots, description and release notes; appears with the first release
 - `local/` - working files, not in the repository
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). The Barlow Semi Condensed font is under the SIL Open Font License, see [resources/BarlowSemiCondensed-OFL.txt](resources/BarlowSemiCondensed-OFL.txt).
