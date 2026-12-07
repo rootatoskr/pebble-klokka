@@ -251,7 +251,8 @@ Never do:
 - 12h or 24h as set on the watch, read every minute.
 - Full hours: "ten o'clock" in 12h and "thirteen hundred" in 24h; Norwegian "tretten null null". Minutes 1-9: "oh five", "null fem". Midnight in 24h: "zero", "null". The Norwegian hour 1 is "ett". Numbers: "sju", "tjue", "tretti".
 - The date bar at the bottom: "SUN 6 DEC", "SØN 6. DES".
-- Settings: language (English by default, Norwegian), theme (dark by default, light), show the date (on by default).
+- Styles: Classic (the date bar at the bottom), Split (the date bar between the hour and the minutes; without the date the same as Classic), Banner (the hour on a bar at the top, the date bar at the bottom).
+- Settings: language (English by default, Norwegian), theme (dark by default, light), show the date (on by default), style (Classic by default). A change applies at once.
 
 ## Architecture
 
@@ -281,13 +282,13 @@ Barlow Semi Condensed (OFL, `resources/BarlowSemiCondensed-OFL.txt`): bold 44 fo
 
 The watch is the source of truth. All values are int32.
 
-- phone to watch: `REQUEST_SETTINGS` (1) when PebbleKit JS starts, or the changed ones of `LANGUAGE` (0 English, 1 Norwegian), `THEME` (0 dark, 1 light), `SHOW_DATE` (0, 1); three attempts 1 s apart
-- watch to phone: all three settings, in answer to every message; a value out of range is ignored
-- the page result: `encodeURIComponent` of `{"language":0,"theme":0,"showDate":1}`
+- phone to watch: `REQUEST_SETTINGS` (1) when PebbleKit JS starts, or the changed ones of `LANGUAGE` (0 English, 1 Norwegian), `THEME` (0 dark, 1 light), `SHOW_DATE` (0, 1), `STYLE` (0 Classic, 1 Split, 2 Banner); three attempts 1 s apart
+- watch to phone: all settings, in answer to every message; a value out of range is ignored
+- the page result: `encodeURIComponent` of `{"language":0,"theme":0,"showDate":1,"style":0}`
 
 ## Storage
 
-Watch, int32, written when a setting changes: 1 – schema (1), 2 – language, 3 – theme, 4 – show the date. Phone: localStorage `settings`, the last answer of the watch.
+Watch, int32, written when a setting changes: 1 – schema (1), 2 – language, 3 – theme, 4 – show the date, 5 – style. A new setting only adds a key, and a missing key means the default, so the schema stays 1. Phone: localStorage `settings`, the last answer of the watch.
 
 ## Verified facts of this app
 

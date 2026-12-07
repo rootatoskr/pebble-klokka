@@ -18,6 +18,7 @@
 
 static Window *s_window;
 static TextLayer *s_line_layers[LAYOUT_LINE_COUNT];
+static Layer *s_hour_bar;
 static Layer *s_date_bar;
 static TextLayer *s_date_layer;
 static GFont s_bold_font;
@@ -38,9 +39,9 @@ static int prv_visible_height(void) {
 // Places everything into the top ``height`` pixels of the screen.
 static void prv_layout(int height) {
   GSize size = layer_get_bounds(window_get_root_layer(s_window)).size;
-  const Settings *settings = settings_get();
   Layout layout;
-  layout_make(&layout, STYLE_CLASSIC, settings->language, settings->show_date, size.h, height);
+  layout_make(&layout, settings_get(SETTING_STYLE), settings_get(SETTING_LANGUAGE), settings_get(SETTING_SHOW_DATE),
+              size.h, height);
   for (int i = 0; i < LAYOUT_LINE_COUNT; i++) {
     int y = layout.baselines[i] - LINE_BASELINE;
     if (i == 0 && s_words.long_hour) {
@@ -48,6 +49,8 @@ static void prv_layout(int height) {
     }
     layer_set_frame(text_layer_get_layer(s_line_layers[i]), GRect(MARGIN_X, y, size.w - MARGIN_X, LINE_BOX_H));
   }
+  layer_set_frame(s_hour_bar, GRect(0, layout.hour.y, size.w, layout.hour.h));
+  text_layer_set_text_color(s_line_layers[0], layout.hour.h ? s_background : s_foreground);
   layer_set_frame(s_date_bar, GRect(0, layout.date.y, size.w, layout.date.h));
   layer_set_hidden(s_date_bar, layout.date.h == 0);
   int date_y = layout.date.h / 2 + DATE_TEXT_Y;
@@ -67,7 +70,7 @@ static void prv_set_line(int index, char *shown, const char *text) {
 
 static void prv_show_time(struct tm *now) {
   Words words;
-  words_from_time(&words, settings_get()->language, clock_is_24h_style(), now->tm_hour, now->tm_min);
+  words_from_time(&words, settings_get(SETTING_LANGUAGE), clock_is_24h_style(), now->tm_hour, now->tm_min);
   if (words.long_hour != s_words.long_hour) {
     s_words.long_hour = words.long_hour;
     text_layer_set_font(s_line_layers[0], words.long_hour ? s_long_hour_font : s_bold_font);
@@ -79,7 +82,7 @@ static void prv_show_time(struct tm *now) {
   }
 
   char date[DATE_SIZE];
-  date_format(date, sizeof(date), settings_get()->language, now->tm_wday, now->tm_mday, now->tm_mon);
+  date_format(date, sizeof(date), settings_get(SETTING_LANGUAGE), now->tm_wday, now->tm_mday, now->tm_mon);
   if (strcmp(s_date, date) != 0) {
     strcpy(s_date, date);
     text_layer_set_text(s_date_layer, s_date);
@@ -102,20 +105,22 @@ static void prv_unobstructed_did_change(void *context) {
   prv_layout_now();
 }
 
-static void prv_draw_date_bar(Layer *layer, GContext *ctx) {
+static void prv_draw_bar(Layer *layer, GContext *ctx) {
   graphics_context_set_fill_color(ctx, s_foreground);
   graphics_fill_rect(ctx, layer_get_bounds(layer), 0, GCornerNone);
 }
 
 static void prv_apply_theme(void) {
-  bool dark = settings_get()->theme == THEME_DARK;
+  bool dark = settings_get(SETTING_THEME) == THEME_DARK;
   s_background = dark ? GColorBlack : GColorWhite;
   s_foreground = dark ? GColorWhite : GColorBlack;
   window_set_background_color(s_window, s_background);
-  for (int i = 0; i < LAYOUT_LINE_COUNT; i++) {
+  // The hour gets its color with the layout: it may stand on a bar.
+  for (int i = 1; i < LAYOUT_LINE_COUNT; i++) {
     text_layer_set_text_color(s_line_layers[i], s_foreground);
   }
   text_layer_set_text_color(s_date_layer, s_background);
+  layer_mark_dirty(s_hour_bar);
   layer_mark_dirty(s_date_bar);
 }
 
@@ -133,6 +138,10 @@ static void prv_window_load(Window *window) {
   s_long_hour_font = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_BOLD_36));
   s_light_font = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_LIGHT_44));
 
+  s_hour_bar = layer_create(GRectZero);
+  layer_set_update_proc(s_hour_bar, prv_draw_bar);
+  layer_add_child(root, s_hour_bar);
+
   for (int i = 0; i < LAYOUT_LINE_COUNT; i++) {
     s_line_layers[i] = text_layer_create(GRectZero);
     text_layer_set_background_color(s_line_layers[i], GColorClear);
@@ -141,7 +150,7 @@ static void prv_window_load(Window *window) {
   }
 
   s_date_bar = layer_create(GRectZero);
-  layer_set_update_proc(s_date_bar, prv_draw_date_bar);
+  layer_set_update_proc(s_date_bar, prv_draw_bar);
   layer_add_child(root, s_date_bar);
 
   s_date_layer = text_layer_create(GRectZero);
@@ -166,6 +175,7 @@ static void prv_window_unload(Window *window) {
   for (int i = 0; i < LAYOUT_LINE_COUNT; i++) {
     text_layer_destroy(s_line_layers[i]);
   }
+  layer_destroy(s_hour_bar);
   fonts_unload_custom_font(s_bold_font);
   fonts_unload_custom_font(s_long_hour_font);
   fonts_unload_custom_font(s_light_font);

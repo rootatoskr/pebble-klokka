@@ -54,33 +54,43 @@ function result(location, prefix) {
   return logic.parseResponse(location.href.slice(prefix.length));
 }
 
-test('the page shows the settings it was given', function() {
-  var run = runPage({settings: {language: 1, theme: 1, showDate: 0}, loaded: true});
-  assert.strictEqual(run.elements.language.value, '1');
-  assert.strictEqual(run.elements.theme.value, '1');
-  assert.strictEqual(run.elements.showDate.checked, false);
-  assert.deepStrictEqual(run.elements.language.children.map(function(option) {
-    return option.textContent;
-  }), ['English', 'Norwegian (Bokmål)']);
-});
+function other() {
+  var settings = {};
+  logic.FIELDS.forEach(function(field) {
+    settings[field.name] = field.def === 0 ? field.max : 0;
+  });
+  return settings;
+}
 
-test('every select has one option per value the watch accepts', function() {
-  ['language', 'theme'].forEach(function(name) {
-    var field = logic.FIELDS.filter(function(f) { return f.name === name; })[0];
-    assert.strictEqual(page.OPTIONS[name].length, field.max + 1);
+test('the page has a control for every field and shows its value', function() {
+  [logic.defaults(), other()].forEach(function(settings) {
+    var run = runPage({settings: settings, loaded: true});
+    logic.FIELDS.forEach(function(field) {
+      var element = run.elements[field.name];
+      if (page.OPTIONS[field.name]) {
+        assert.strictEqual(element.value, String(settings[field.name]));
+        assert.deepStrictEqual(element.children.map(function(option) {
+          return option.textContent;
+        }), page.OPTIONS[field.name]);
+        assert.strictEqual(element.children.length, field.max + 1);
+      } else {
+        assert.strictEqual(field.max, 1);
+        assert.strictEqual(element.checked, settings[field.name] === 1);
+      }
+    });
   });
 });
 
 test('Save returns the edited settings to the phone app', function() {
   var run = runPage({settings: logic.defaults(), loaded: true});
-  run.elements.language.value = '1';
-  run.elements.language.listeners.change();
-  run.elements.theme.value = '1';
-  run.elements.theme.listeners.change();
-  run.elements.showDate.checked = false;
-  run.elements.showDate.listeners.change();
+  logic.FIELDS.forEach(function(field) {
+    var element = run.elements[field.name];
+    element.value = String(other()[field.name]);
+    element.checked = other()[field.name] === 1;
+    element.listeners.change();
+  });
   run.elements.save.listeners.click();
-  assert.deepStrictEqual(result(run.location, 'pebblejs://close#'), {language: 1, theme: 1, showDate: 0});
+  assert.deepStrictEqual(result(run.location, 'pebblejs://close#'), other());
 });
 
 test('Save goes to return_to when the emulator passes one', function() {

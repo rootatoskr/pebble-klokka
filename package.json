@@ -23,7 +23,8 @@
       "REQUEST_SETTINGS",
       "LANGUAGE",
       "THEME",
-      "SHOW_DATE"
+      "SHOW_DATE",
+      "STYLE"
     ],
     "resources": {
       "media": [

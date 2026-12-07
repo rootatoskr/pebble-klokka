@@ -54,7 +54,8 @@ var STYLE = [
 // The values of every select, in the order of the watch's enums.
 var OPTIONS = {
   language: ['English', 'Norwegian (Bokm\u00e5l)'],
-  theme: ['Dark', 'Light']
+  theme: ['Dark', 'Light'],
+  style: ['Classic', 'Split', 'Banner']
 };
 
 var BODY = [
@@ -62,6 +63,7 @@ var BODY = [
   '<div id="not-loaded" class="message" hidden>Watch settings not loaded yet. ',
   'Save again to overwrite them with these values.</div>',
   '<label for="language">Language</label><select id="language"></select>',
+  '<label for="style">Style</label><select id="style"></select>',
   '<label for="theme">Theme</label><select id="theme"></select>',
   '<label class="choice"><input type="checkbox" id="showDate"><span>Show the date</span></label>',
   '<button id="save">Save</button>'
@@ -87,10 +89,12 @@ function pageMain() {
     });
   });
 
-  var showDate = document.getElementById('showDate');
-  showDate.checked = settings.showDate === 1;
-  showDate.addEventListener('change', function() {
-    settings.showDate = showDate.checked ? 1 : 0;
+  ['showDate'].forEach(function(name) {
+    var box = document.getElementById(name);
+    box.checked = settings[name] === 1;
+    box.addEventListener('change', function() {
+      settings[name] = box.checked ? 1 : 0;
+    });
   });
 
   // Without the watch's settings the page shows defaults, which may differ from the watch, so the

@@ -9,7 +9,9 @@ var FIELDS = [
   {name: 'language', key: 'LANGUAGE', max: 1, def: 0},
   // 0 = dark, 1 = light.
   {name: 'theme', key: 'THEME', max: 1, def: 0},
-  {name: 'showDate', key: 'SHOW_DATE', max: 1, def: 1}
+  {name: 'showDate', key: 'SHOW_DATE', max: 1, def: 1},
+  // 0 = Classic, 1 = Split, 2 = Banner.
+  {name: 'style', key: 'STYLE', max: 2, def: 0}
 ];
 
 function defaults() {
