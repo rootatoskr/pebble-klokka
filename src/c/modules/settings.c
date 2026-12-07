@@ -1,5 +1,6 @@
 #include "settings.h"
 
+#include "color_core.h"
 #include "language_core.h"
 #include "layout_core.h"
 
@@ -18,6 +19,7 @@ static const Field FIELDS[SETTING_COUNT] = {
     [SETTING_THEME] = {THEME_COUNT, THEME_DARK},
     [SETTING_SHOW_DATE] = {2, 1},
     [SETTING_STYLE] = {STYLE_COUNT, STYLE_CLASSIC},
+    [SETTING_ACCENT] = {ACCENT_COUNT, ACCENT_WHITE},
 };
 
 static int s_values[SETTING_COUNT];
@@ -30,6 +32,7 @@ static uint32_t prv_message_key(Setting setting) {
       [SETTING_THEME] = MESSAGE_KEY_THEME,
       [SETTING_SHOW_DATE] = MESSAGE_KEY_SHOW_DATE,
       [SETTING_STYLE] = MESSAGE_KEY_STYLE,
+      [SETTING_ACCENT] = MESSAGE_KEY_ACCENT,
   };
   return keys[setting];
 }

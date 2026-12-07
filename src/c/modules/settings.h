@@ -8,6 +8,7 @@ typedef enum {
   SETTING_THEME,
   SETTING_SHOW_DATE,
   SETTING_STYLE,
+  SETTING_ACCENT,
   SETTING_COUNT
 } Setting;
 

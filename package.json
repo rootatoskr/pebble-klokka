@@ -24,7 +24,8 @@
       "LANGUAGE",
       "THEME",
       "SHOW_DATE",
-      "STYLE"
+      "STYLE",
+      "ACCENT"
     ],
     "resources": {
       "media": [

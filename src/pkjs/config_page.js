@@ -55,7 +55,8 @@ var STYLE = [
 var OPTIONS = {
   language: ['English', 'Norwegian (Bokm\u00e5l)'],
   theme: ['Dark', 'Light'],
-  style: ['Classic', 'Split', 'Banner']
+  style: ['Classic', 'Split', 'Banner'],
+  accent: ['White', 'Red', 'Orange', 'Yellow', 'Green', 'Cyan', 'Blue', 'Pink']
 };
 
 var BODY = [
@@ -65,6 +66,7 @@ var BODY = [
   '<label for="language">Language</label><select id="language"></select>',
   '<label for="style">Style</label><select id="style"></select>',
   '<label for="theme">Theme</label><select id="theme"></select>',
+  '<label for="accent">Accent color</label><select id="accent"></select>',
   '<label class="choice"><input type="checkbox" id="showDate"><span>Show the date</span></label>',
   '<button id="save">Save</button>'
 ].join('');

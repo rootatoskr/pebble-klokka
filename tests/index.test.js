@@ -5,7 +5,7 @@ var test = require('node:test');
 
 var logic = require('../src/pkjs/settings_logic');
 
-var KEYS = {REQUEST_SETTINGS: 10000, LANGUAGE: 10001, THEME: 10002, SHOW_DATE: 10003, STYLE: 10004};
+var KEYS = {REQUEST_SETTINGS: 10000, LANGUAGE: 10001, THEME: 10002, SHOW_DATE: 10003, STYLE: 10004, ACCENT: 10005};
 
 // ``message_keys`` exists only inside the Pebble build; here it resolves to the numbers above.
 var FAKE_KEYS_PATH = path.join(__dirname, 'message_keys.fake');

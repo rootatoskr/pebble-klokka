@@ -3,7 +3,7 @@ var test = require('node:test');
 
 var logic = require('../src/pkjs/settings_logic');
 
-var KEYS = {REQUEST_SETTINGS: 10000, LANGUAGE: 10001, THEME: 10002, SHOW_DATE: 10003, STYLE: 10004};
+var KEYS = {REQUEST_SETTINGS: 10000, LANGUAGE: 10001, THEME: 10002, SHOW_DATE: 10003, STYLE: 10004, ACCENT: 10005};
 
 // Every field at its maximum.
 function other() {
@@ -23,7 +23,7 @@ function payload(settings, named) {
 }
 
 test('the defaults', function() {
-  assert.deepStrictEqual(logic.defaults(), {language: 0, theme: 0, showDate: 1, style: 0});
+  assert.deepStrictEqual(logic.defaults(), {language: 0, theme: 0, showDate: 1, style: 0, accent: 0});
 });
 
 test('every field has its own message key', function() {

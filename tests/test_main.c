@@ -23,6 +23,7 @@ int main(void) {
   run_words_core_tests();
   run_date_core_tests();
   run_layout_core_tests();
+  run_color_core_tests();
   printf("\n%d tests, %d checks, %d failed tests, %d failed checks\n", s_tests, g_checks, s_failed_tests, g_failures);
   return g_failures == 0 ? 0 : 1;
 }

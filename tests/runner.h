@@ -15,6 +15,7 @@ extern const char *g_test;
     } \
   } while (0)
 
+void run_color_core_tests(void);
 void run_date_core_tests(void);
 void run_layout_core_tests(void);
 void run_words_core_tests(void);

@@ -2,6 +2,7 @@
 
 #include <pebble.h>
 
+#include "../modules/color_core.h"
 #include "../modules/date_core.h"
 #include "../modules/layout_core.h"
 #include "../modules/settings.h"
@@ -30,6 +31,8 @@ static char s_date[DATE_SIZE];
 
 static GColor s_background;
 static GColor s_foreground;
+static GColor s_accent;
+static GColor s_on_accent;
 
 // The height of the screen above Timeline Quick View.
 static int prv_visible_height(void) {
@@ -50,7 +53,7 @@ static void prv_layout(int height) {
     layer_set_frame(text_layer_get_layer(s_line_layers[i]), GRect(MARGIN_X, y, size.w - MARGIN_X, LINE_BOX_H));
   }
   layer_set_frame(s_hour_bar, GRect(0, layout.hour.y, size.w, layout.hour.h));
-  text_layer_set_text_color(s_line_layers[0], layout.hour.h ? s_background : s_foreground);
+  text_layer_set_text_color(s_line_layers[0], layout.hour.h ? s_on_accent : s_foreground);
   layer_set_frame(s_date_bar, GRect(0, layout.date.y, size.w, layout.date.h));
   layer_set_hidden(s_date_bar, layout.date.h == 0);
   int date_y = layout.date.h / 2 + DATE_TEXT_Y;
@@ -106,7 +109,7 @@ static void prv_unobstructed_did_change(void *context) {
 }
 
 static void prv_draw_bar(Layer *layer, GContext *ctx) {
-  graphics_context_set_fill_color(ctx, s_foreground);
+  graphics_context_set_fill_color(ctx, s_accent);
   graphics_fill_rect(ctx, layer_get_bounds(layer), 0, GCornerNone);
 }
 
@@ -114,12 +117,14 @@ static void prv_apply_theme(void) {
   bool dark = settings_get(SETTING_THEME) == THEME_DARK;
   s_background = dark ? GColorBlack : GColorWhite;
   s_foreground = dark ? GColorWhite : GColorBlack;
+  s_accent.argb = color_accent(settings_get(SETTING_ACCENT), dark);
+  s_on_accent.argb = color_text_over(s_accent.argb);
   window_set_background_color(s_window, s_background);
   // The hour gets its color with the layout: it may stand on a bar.
   for (int i = 1; i < LAYOUT_LINE_COUNT; i++) {
     text_layer_set_text_color(s_line_layers[i], s_foreground);
   }
-  text_layer_set_text_color(s_date_layer, s_background);
+  text_layer_set_text_color(s_date_layer, s_on_accent);
   layer_mark_dirty(s_hour_bar);
   layer_mark_dirty(s_date_bar);
 }
