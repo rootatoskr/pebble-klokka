@@ -60,5 +60,5 @@ static const char *const BIG_ICON[] = {
 };
 
 // The widest date leaves 19 pixels: 3 to the icon, 14 and 2 to the edge.
-const Mark MARK_ON_BAR = {SMALL_ICON, 14, 24, 2, 16};
-const Mark MARK_ON_SCREEN = {BIG_ICON, 18, 28, 4, 20};
+const Mark MARK_ON_BAR = {SMALL_ICON, 14, 24, 2, 24};
+const Mark MARK_ON_SCREEN = {BIG_ICON, 18, 28, 4, 28};

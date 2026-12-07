@@ -306,4 +306,5 @@ Test scenarios:
 - 18:58 in English 24h, dark theme, with Quick View: the tail of the "g" in "eight" must not touch the white date bar.
 - Banner in Norwegian 24h, 08:27, with Quick View: the "å" of "åtte" is 1 px below the top of the screen.
 - The widest date with the week number and the icon of a lost phone: WED 10 MAR W10 (10 March 2027).
+- The corner of a lost phone with Quick View: WED 24 MAR W12 (24 March 2027), the flat "2" is 3 px from the triangle.
 - Midnight: the date changes.

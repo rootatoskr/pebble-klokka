@@ -20,7 +20,7 @@
 // The top of the date's text box from the middle of the bar.
 #define DATE_TEXT_Y -19
 // The mark of a lost phone is at the right edge of the date bar, or of the screen's bottom.
-#define MARK_W 24
+#define MARK_W 28
 #define MARK_NO_DATE_H 36
 #define OUTLINE_W 2
 

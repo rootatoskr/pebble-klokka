@@ -12,7 +12,9 @@
 #define MARGIN_X 4
 // WED 10 MAR W10 in Gothic 28 Bold.
 #define WIDEST_DATE 162
+#define DATE_H 34
 #define QUICK_VIEW_DATE_H 32
+#define MIN_CORNER_GAP 3
 
 static int prv_is(Style style, Language language, bool show_date, int height, int hour, int first, int second,
                   int date_y, int date_h, int hour_h) {
@@ -126,7 +128,36 @@ static void test_marks_on_bar(void) {
   CHECK(MARK_ON_BAR.margin >= 2);
   CHECK(SCREEN_W - MARK_ON_BAR.margin - MARK_ON_BAR.icon_w - date_right >= 3);
   CHECK((QUICK_VIEW_DATE_H - MARK_ON_BAR.icon_h) / 2 >= 4);
-  CHECK(SCREEN_W - MARK_ON_BAR.corner > date_right);
+}
+
+// The empty columns between the triangle of a lost phone and what ends before the column ``right``
+// in a row, which is counted from the bottom; the whole screen if the triangle is not in the row.
+static int prv_corner_gap(int corner, int row_from_bottom, int right) {
+  int width = corner - row_from_bottom;
+  return width > 0 ? SCREEN_W - width - right : SCREEN_W;
+}
+
+// The last letter of the widest dates, measured in the emulator: the column after it in every row,
+// the farthest of all digits. The lowest rows are those of the flat "2" in WED 24 MAR W12.
+static const int DATE_RIGHT[] = {179, 179, 180, 180, 180, 180, 180, 180, 180,
+                                 180, 180, 181, 181, 181, 180, 180, 180, 180};
+
+static int prv_min_date_gap(int corner, int bar_h) {
+  int rows = sizeof(DATE_RIGHT) / sizeof(DATE_RIGHT[0]);
+  int top = (bar_h - rows) / 2;
+  int min_gap = SCREEN_W;
+  for (int i = 0; i < rows; i++) {
+    int gap = prv_corner_gap(corner, bar_h - 1 - top - i, DATE_RIGHT[i]);
+    min_gap = gap < min_gap ? gap : min_gap;
+  }
+  return min_gap;
+}
+
+static void test_corner_on_bar(void) {
+  CHECK(prv_min_date_gap(MARK_ON_BAR.corner, DATE_H) >= MIN_CORNER_GAP);
+  CHECK(prv_min_date_gap(MARK_ON_BAR.corner, QUICK_VIEW_DATE_H) >= MIN_CORNER_GAP);
+  // It is the biggest one.
+  CHECK(prv_min_date_gap(MARK_ON_BAR.corner + 1, QUICK_VIEW_DATE_H) < MIN_CORNER_GAP);
 }
 
 // Without the date the marks must not touch any line of the time, whichever they are.
@@ -135,6 +166,7 @@ static void test_marks_without_date(void) {
   int icon_space = MARK_ON_SCREEN.margin + MARK_ON_SCREEN.icon_w;
   int icon_rows = MARK_ON_SCREEN.margin + MARK_ON_SCREEN.icon_h;
   int checked = 0;
+  int min_gap = SCREEN_W;
   for (int style = 0; style < STYLE_COUNT; style++) {
     for (int state = 0; state < 8; state++) {
       Language language = (Language)(state & 1);
@@ -150,13 +182,18 @@ static void test_marks_without_date(void) {
           int right = MARGIN_X + line.advance;
           int bottom = *text ? l.baselines[i] + line.descent : 0;
           CHECK(bottom < height - icon_rows || right < SCREEN_W - icon_space);
-          CHECK(bottom < height - MARK_ON_SCREEN.corner || right < SCREEN_W - MARK_ON_SCREEN.corner);
+          for (int row = bottom - line.descent - line.ascent; row < bottom; row++) {
+            int gap = prv_corner_gap(MARK_ON_SCREEN.corner, height - 1 - row, right);
+            CHECK(gap >= MIN_CORNER_GAP);
+            min_gap = gap < min_gap ? gap : min_gap;
+          }
         }
         checked++;
       }
     }
   }
-  printf("%d layouts without the date checked with the marks\n", checked);
+  CHECK(checked == 1440 * 8 * STYLE_COUNT);
+  printf("%d layouts without the date checked with the marks, at least %d px to the corner\n", checked, min_gap);
 }
 
 static void test_every_minute_fits(void) {
@@ -191,5 +228,6 @@ void run_layout_core_tests(void) {
   RUN(test_banner);
   RUN(test_every_minute_fits);
   RUN(test_marks_on_bar);
+  RUN(test_corner_on_bar);
   RUN(test_marks_without_date);
 }
