@@ -3,6 +3,7 @@
 #include <pebble.h>
 
 #include "../modules/date_core.h"
+#include "../modules/settings.h"
 #include "../modules/words_core.h"
 
 #define MARGIN_X 4
@@ -29,13 +30,11 @@ static GFont s_light_font;
 static Words s_words;
 static char s_date[DATE_SIZE];
 
-static Language s_language = LANGUAGE_ENGLISH;
-static bool s_show_date = true;
 static GColor s_background;
 static GColor s_foreground;
 
 static int prv_line_count(void) {
-  return s_language == LANGUAGE_ENGLISH ? LINE_COUNT : LINE_COUNT - 1;
+  return settings_get()->language == LANGUAGE_ENGLISH ? LINE_COUNT : LINE_COUNT - 1;
 }
 
 // The height of the screen above Timeline Quick View.
@@ -46,7 +45,7 @@ static int prv_visible_height(void) {
 // Places everything into the top ``height`` pixels of the screen.
 static void prv_layout(int height) {
   GRect bounds = layer_get_bounds(window_get_root_layer(s_window));
-  int text_h = s_show_date ? height - DATE_H : height;
+  int text_h = settings_get()->show_date ? height - DATE_H : height;
   int pitch = text_h / prv_line_count();
   if (pitch > LINE_MAX_PITCH) {
     pitch = LINE_MAX_PITCH;
@@ -61,7 +60,7 @@ static void prv_layout(int height) {
     layer_set_frame(text_layer_get_layer(s_line_layers[i]), GRect(MARGIN_X, y, bounds.size.w - MARGIN_X, LINE_BOX_H));
   }
   layer_set_frame(s_date_bar, GRect(0, height - DATE_H, bounds.size.w, DATE_H));
-  layer_set_hidden(s_date_bar, !s_show_date);
+  layer_set_hidden(s_date_bar, !settings_get()->show_date);
 }
 
 static void prv_layout_now(void) {
@@ -77,7 +76,7 @@ static void prv_set_line(int index, char *shown, const char *text) {
 
 static void prv_show_time(struct tm *now) {
   Words words;
-  words_from_time(&words, s_language, clock_is_24h_style(), now->tm_hour, now->tm_min);
+  words_from_time(&words, settings_get()->language, clock_is_24h_style(), now->tm_hour, now->tm_min);
   if (words.long_hour != s_words.long_hour) {
     s_words.long_hour = words.long_hour;
     text_layer_set_font(s_line_layers[0], words.long_hour ? s_long_hour_font : s_bold_font);
@@ -89,7 +88,7 @@ static void prv_show_time(struct tm *now) {
   }
 
   char date[DATE_SIZE];
-  date_format(date, sizeof(date), s_language, now->tm_wday, now->tm_mday, now->tm_mon);
+  date_format(date, sizeof(date), settings_get()->language, now->tm_wday, now->tm_mday, now->tm_mon);
   if (strcmp(s_date, date) != 0) {
     strcpy(s_date, date);
     text_layer_set_text(s_date_layer, s_date);
@@ -118,14 +117,22 @@ static void prv_draw_date_bar(Layer *layer, GContext *ctx) {
 }
 
 static void prv_apply_theme(void) {
-  s_background = GColorBlack;
-  s_foreground = GColorWhite;
+  bool dark = settings_get()->theme == THEME_DARK;
+  s_background = dark ? GColorBlack : GColorWhite;
+  s_foreground = dark ? GColorWhite : GColorBlack;
   window_set_background_color(s_window, s_background);
   for (int i = 0; i < LINE_COUNT; i++) {
     text_layer_set_text_color(s_line_layers[i], s_foreground);
   }
   text_layer_set_text_color(s_date_layer, s_background);
   layer_mark_dirty(s_date_bar);
+}
+
+void main_window_apply_settings(void) {
+  prv_apply_theme();
+  prv_layout_now();
+  time_t now = time(NULL);
+  prv_show_time(localtime(&now));
 }
 
 static void prv_window_load(Window *window) {
@@ -153,10 +160,7 @@ static void prv_window_load(Window *window) {
   text_layer_set_text_alignment(s_date_layer, GTextAlignmentCenter);
   layer_add_child(s_date_bar, text_layer_get_layer(s_date_layer));
 
-  prv_apply_theme();
-  prv_layout_now();
-  time_t now = time(NULL);
-  prv_show_time(localtime(&now));
+  main_window_apply_settings();
   tick_timer_service_subscribe(MINUTE_UNIT, prv_tick);
   unobstructed_area_service_subscribe((UnobstructedAreaHandlers){
       .will_change = prv_unobstructed_will_change,

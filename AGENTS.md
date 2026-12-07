@@ -245,18 +245,54 @@ Never do:
 - animations
 - copying code of Sliding Text or its ports (their license is unknown)
 
+## Features
+
+- The hour is a bold line, the minutes one or two light lines: English splits 21-59 in two ("forty" / "one"), Norwegian never ("førtien"), so the layout has three lines in English and two in Norwegian.
+- 12h or 24h as set on the watch, read every minute.
+- Full hours: "ten o'clock" in 12h and "thirteen hundred" in 24h; Norwegian "tretten null null". Minutes 1-9: "oh five", "null fem". Midnight in 24h: "zero", "null". The Norwegian hour 1 is "ett". Numbers: "sju", "tjue", "tretti".
+- The date bar at the bottom: "SUN 06 DEC", "SØN 06 DES".
+- Settings: language (English by default, Norwegian), theme (dark by default, light), show the date (on by default).
+
 ## Architecture
 
-- `src/c/main.c` – pushes the window
-- `src/c/windows/main_window.c` – the only screen: the time lines, the date bar and their layout; updates once a minute and sets only the texts that changed; moves everything above Timeline Quick View
-- `src/c/modules/language_core.h` – the list of languages
-- `src/c/modules/words_core.c` – the time as lines of words in both languages and formats
-- `src/c/modules/date_core.c` – the date as a short uppercase line in both languages
+The actual state, updated in the same commit as the code.
+
+### Watch (`src/c/`)
+
+- `main.c` – connects the settings with the window
+- `windows/main_window.c` – the only screen: the time lines, the date bar and their layout; updates once a minute and sets only the texts that changed; moves everything above Timeline Quick View
+- `modules/language_core.h` – the list of languages
+- `modules/words_core.c` – the time as lines of words in both languages and formats
+- `modules/date_core.c` – the date as a short uppercase line in both languages
+- `modules/settings.c` – the settings: storage and AppMessage
+
+### Phone (`src/pkjs/`)
+
+- `index.js` – PebbleKit JS events, sending with retries
+- `settings_logic.js` – pure: defaults, validation, messages, localStorage
+- `config_page.js` – the settings page as a data URI
+
+### Fonts
+
+Barlow Semi Condensed (OFL, `resources/BarlowSemiCondensed-OFL.txt`): bold 44 for the hour, bold 36 for the English hours 21-23 in 24h, light 44 for the minutes. Each has only the letters it needs: a new word may need new ones in `characterRegex` and in `tests/test_words_core.c`. The date uses the system Gothic 28 Bold.
 
 ## Protocol
 
-None.
+The watch is the source of truth. All values are int32.
+
+- phone to watch: `REQUEST_SETTINGS` (1) when PebbleKit JS starts, or the changed ones of `LANGUAGE` (0 English, 1 Norwegian), `THEME` (0 dark, 1 light), `SHOW_DATE` (0, 1); three attempts 1 s apart
+- watch to phone: all three settings, in answer to every message; a value out of range is ignored
+- the page result: `encodeURIComponent` of `{"language":0,"theme":0,"showDate":1}`
 
 ## Storage
 
-None.
+Watch, int32, written when a setting changes: 1 – schema (1), 2 – language, 3 – theme, 4 – show the date. Phone: localStorage `settings`, the last answer of the watch.
+
+## Verified facts of this app
+
+- The system Bitham 42 and 30 fonts have no ø and æ; Gothic 28 Bold has ø, æ and å (emulator).
+- Quick View leaves 200×169 of the screen (emulator), exactly three lines of 45 px and the 34 px date bar.
+
+Test scenarios:
+- The widest lines with Quick View in both languages: 17:37, 18:58, 23:57 in English 24h, 16:56 in Norwegian 24h.
+- Midnight: the date changes.

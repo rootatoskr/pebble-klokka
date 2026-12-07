@@ -19,7 +19,12 @@
     "watchapp": {
       "watchface": true
     },
-    "messageKeys": [],
+    "messageKeys": [
+      "REQUEST_SETTINGS",
+      "LANGUAGE",
+      "THEME",
+      "SHOW_DATE"
+    ],
     "resources": {
       "media": [
         {
@@ -41,6 +46,9 @@
           "characterRegex": "[' acdefghijklmnorstuvwxyåø]"
         }
       ]
-    }
+    },
+    "capabilities": [
+      "configurable"
+    ]
   }
 }
