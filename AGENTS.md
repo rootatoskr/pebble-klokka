@@ -250,7 +250,7 @@ Never do:
 - The hour is a bold line, the minutes one or two light lines: English splits 21-59 in two ("forty" / "one"), Norwegian never ("førtien"), so the layout has three lines in English and two in Norwegian.
 - 12h or 24h as set on the watch, read every minute.
 - Full hours: "ten o'clock" in 12h and "thirteen hundred" in 24h; Norwegian "tretten null null". Minutes 1-9: "oh five", "null fem". Midnight in 24h: "zero", "null". The Norwegian hour 1 is "ett". Numbers: "sju", "tjue", "tretti".
-- The date bar at the bottom: "SUN 06 DEC", "SØN 06 DES".
+- The date bar at the bottom: "SUN 6 DEC", "SØN 6. DES".
 - Settings: language (English by default, Norwegian), theme (dark by default, light), show the date (on by default).
 
 ## Architecture

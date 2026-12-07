@@ -13,5 +13,7 @@ static const char *const MONTHS[LANGUAGE_COUNT][12] = {
 };
 
 void date_format(char *text, size_t size, Language language, int weekday, int day, int month) {
-  snprintf(text, size, "%s %02d %s", WEEKDAYS[language][weekday], day, MONTHS[language][month]);
+  // Norwegian writes the day as an ordinal number, with a full stop.
+  const char *stop = language == LANGUAGE_NORWEGIAN ? "." : "";
+  snprintf(text, size, "%s %d%s %s", WEEKDAYS[language][weekday], day, stop, MONTHS[language][month]);
 }

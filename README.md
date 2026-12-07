@@ -10,7 +10,7 @@ Current version: 1.0.0, history in [CHANGELOG.md](CHANGELOG.md).
 
 - Time in words: "ten forty one" or "ti førtien".
 - 12-hour or 24-hour time, as set on the watch.
-- The date at the bottom: "SUN 06 DEC" or "SØN 06 DES".
+- The date at the bottom: "SUN 6 DEC" or "SØN 6. DES".
 - Makes room for Timeline Quick View.
 
 ## Settings
