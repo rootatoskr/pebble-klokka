@@ -9,7 +9,7 @@
 
 typedef struct {
   char hour[WORDS_LINE_SIZE];
-  // The second line is empty when one is enough.
+  // The second line is empty when one is enough, and both are at a full hour in Norwegian.
   char minutes[WORDS_MINUTE_LINES][WORDS_LINE_SIZE];
   // Two words in the hour line ("twenty three"), too wide for the main font.
   bool long_hour;

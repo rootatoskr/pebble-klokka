@@ -5,7 +5,7 @@
 static const char *const ONES[LANGUAGE_COUNT][20] = {
     {"zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
      "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"},
-    {"null", "en", "to", "tre", "fire", "fem", "seks", "sju", "åtte", "ni", "ti", "elleve", "tolv", "tretten",
+    {"", "en", "to", "tre", "fire", "fem", "seks", "sju", "åtte", "ni", "ti", "elleve", "tolv", "tretten",
      "fjorten", "femten", "seksten", "sytten", "atten", "nitten"},
 };
 
@@ -20,6 +20,9 @@ static const char *prv_unit(Language language, int number) {
 
 static void prv_hour(Words *words, Language language, int hour) {
   words->long_hour = false;
+  if (language == LANGUAGE_NORWEGIAN && hour == 0) {
+    hour = 12;
+  }
   if (language == LANGUAGE_NORWEGIAN && hour == 1) {
     snprintf(words->hour, WORDS_LINE_SIZE, "ett");
   } else if (hour < 20) {
@@ -37,9 +40,9 @@ static void prv_minutes(Words *words, Language language, bool is_24h, int minute
   second[0] = '\0';
   if (minute == 0) {
     const char *english = is_24h ? "hundred" : "o'clock";
-    snprintf(first, WORDS_LINE_SIZE, "%s", language == LANGUAGE_ENGLISH ? english : "null null");
+    snprintf(first, WORDS_LINE_SIZE, "%s", language == LANGUAGE_ENGLISH ? english : "");
   } else if (minute < 10) {
-    snprintf(first, WORDS_LINE_SIZE, "%s %s", language == LANGUAGE_ENGLISH ? "oh" : "null", ONES[language][minute]);
+    snprintf(first, WORDS_LINE_SIZE, "%s%s", language == LANGUAGE_ENGLISH ? "oh " : "", ONES[language][minute]);
   } else if (minute < 20) {
     snprintf(first, WORDS_LINE_SIZE, "%s", ONES[language][minute]);
   } else if (language == LANGUAGE_ENGLISH) {

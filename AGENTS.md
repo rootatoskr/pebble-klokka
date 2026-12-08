@@ -249,7 +249,7 @@ Never do:
 
 - The hour is a bold line, the minutes one or two light lines: English splits 21-59 in two ("forty" / "one"), Norwegian never ("førtien"), so the layout has three lines in English and two in Norwegian.
 - 12h or 24h as set on the watch, read every minute.
-- Full hours: "ten o'clock" in 12h and "thirteen hundred" in 24h; Norwegian "tretten null null". Minutes 1-9: "oh five", "null fem". Midnight in 24h: "zero", "null". The Norwegian hour 1 is "ett". Numbers: "sju", "tjue", "tretti".
+- Full hours: "ten o'clock" in 12h and "thirteen hundred" in 24h; Norwegian only the hour, "tretten", with the place of the minutes left empty. Minutes 1-9: "oh five", "fem". The hour 0 in 24h: "zero", "tolv" (the same as noon). The Norwegian hour 1 is "ett". Numbers: "sju", "tjue", "tretti".
 - The date bar at the bottom: "SUN 6 DEC", "SØN 6. DES"; with the ISO 8601 week number "SUN 6 DEC W49", "SØN 6. DES U49".
 - Styles: Classic (the date bar at the bottom), Split (the date bar between the hour and the minutes; without the date the same as Classic), Banner (the hour on a bar at the top, the date bar at the bottom).
 - A lost phone, without vibration: Off; Icon – a Bluetooth sign with a slash at the right of the date bar; Corner – a triangle in its lower right corner; Outline – the bar is not filled and the date has the accent color. Without the date, Icon and Outline show the icon and Corner the triangle in the lower right corner of the screen.
