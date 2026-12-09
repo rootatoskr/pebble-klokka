@@ -1,0 +1,11 @@
+Klokka tells the time in words, in English or Norwegian (Bokmål), with the date. No animations, nothing extra.
+
+- English or Norwegian, 12-hour or 24-hour as set on the watch
+- Three styles: Classic, Split and Banner
+- Dark and light themes, five accent colors
+- The date, with the ISO week number if you like
+- A small mark when the phone disconnects: an icon, a corner or an outline
+- Makes room for Timeline Quick View
+- All settings on your phone
+
+Inspired by Pebble's Sliding Text.

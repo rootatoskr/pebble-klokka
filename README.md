@@ -1,3 +1,7 @@
+<!-- Uncomment when store/banner-720x320.png exists:
+![Klokka](store/banner-720x320.png)
+-->
+
 # Klokka
 
 A watchface that tells the time in words, in English or Norwegian, with the date and no animations. Written for the Pebble Time 2 (emery).
@@ -65,6 +69,7 @@ node --test tests/
   - `config_page.js` - the settings page
 - `resources/` - the fonts and their license, `BarlowSemiCondensed-OFL.txt`
 - `tests/` - host tests: C for the watch modules (`test_words_core.c` and `test_layout_core.c` check every minute of the day, with the letter sizes from `font_ink.h`), Node.js for the phone code
+- `store/` - the appstore screenshots, description and release notes
 - `local/` - working files, not in the repository
 
 ## License

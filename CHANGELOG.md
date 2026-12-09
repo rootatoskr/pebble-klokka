@@ -7,4 +7,5 @@
 - The date, with the ISO 8601 week number if you like.
 - Dark and light themes, five accent colors.
 - A mark when the phone disconnects.
+- Makes room for Timeline Quick View.
 - Settings on the phone.

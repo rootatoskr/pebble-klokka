@@ -1,0 +1,1 @@
+First release: time in words in English and Norwegian, three styles, five accent colors, dark and light themes.
