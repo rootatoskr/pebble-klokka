@@ -12,11 +12,12 @@
 #include "../modules/words_core.h"
 
 #define MARGIN_X 4
-// The text box of a line and its baseline in the main fonts.
+// The text box of a line and its baseline in the hour font.
 #define LINE_BOX_H 60
 #define LINE_BASELINE 44
-// What the smaller font of a long hour is lowered by to stand on the same baseline.
+// What the smaller fonts of a long hour and of the minutes are lowered by to stand on the same baseline.
 #define LONG_HOUR_DROP 8
+#define MINUTES_DROP 2
 // The top of the date's text box from the middle of the bar.
 #define DATE_TEXT_Y -19
 // The mark of a lost phone is at the right edge of the date bar, or of the screen's bottom.
@@ -32,7 +33,7 @@ static TextLayer *s_date_layer;
 static Layer *s_mark_layer;
 static GFont s_bold_font;
 static GFont s_long_hour_font;
-static GFont s_light_font;
+static GFont s_regular_font;
 
 static Words s_words;
 static char s_date[DATE_SIZE];
@@ -56,7 +57,9 @@ static void prv_layout(int height) {
               size.h, height);
   for (int i = 0; i < LAYOUT_LINE_COUNT; i++) {
     int y = layout.baselines[i] - LINE_BASELINE;
-    if (i == 0 && s_words.long_hour) {
+    if (i > 0) {
+      y += MINUTES_DROP;
+    } else if (s_words.long_hour) {
       y += LONG_HOUR_DROP;
     }
     layer_set_frame(text_layer_get_layer(s_line_layers[i]), GRect(MARGIN_X, y, size.w - MARGIN_X, LINE_BOX_H));
@@ -193,7 +196,7 @@ static void prv_window_load(Window *window) {
 
   s_bold_font = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_BOLD_44));
   s_long_hour_font = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_BOLD_36));
-  s_light_font = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_LIGHT_44));
+  s_regular_font = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_REGULAR_42));
 
   s_hour_bar = layer_create(GRectZero);
   layer_set_update_proc(s_hour_bar, prv_draw_bar);
@@ -202,7 +205,7 @@ static void prv_window_load(Window *window) {
   for (int i = 0; i < LAYOUT_LINE_COUNT; i++) {
     s_line_layers[i] = text_layer_create(GRectZero);
     text_layer_set_background_color(s_line_layers[i], GColorClear);
-    text_layer_set_font(s_line_layers[i], i == 0 ? s_bold_font : s_light_font);
+    text_layer_set_font(s_line_layers[i], i == 0 ? s_bold_font : s_regular_font);
     layer_add_child(root, text_layer_get_layer(s_line_layers[i]));
   }
 
@@ -240,7 +243,7 @@ static void prv_window_unload(Window *window) {
   layer_destroy(s_hour_bar);
   fonts_unload_custom_font(s_bold_font);
   fonts_unload_custom_font(s_long_hour_font);
-  fonts_unload_custom_font(s_light_font);
+  fonts_unload_custom_font(s_regular_font);
 }
 
 void main_window_push(void) {

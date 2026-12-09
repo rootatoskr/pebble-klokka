@@ -247,7 +247,7 @@ Never do:
 
 ## Features
 
-- The hour is a bold line, the minutes one or two light lines: English splits 21-59 in two ("forty" / "one"), Norwegian never ("førtien"), so the layout has three lines in English and two in Norwegian.
+- The hour is a bold line, the minutes one or two regular lines: English splits 21-59 in two ("forty" / "one"), Norwegian never ("førtien"), so the layout has three lines in English and two in Norwegian.
 - 12h or 24h as set on the watch, read every minute.
 - Full hours: "ten o'clock" in 12h and "thirteen hundred" in 24h; Norwegian only the hour, "tretten", with the place of the minutes left empty. Minutes 1-9: "oh five", "fem". The hour 0 in 24h: "zero", "tolv" (the same as noon). The Norwegian hour 1 is "ett". Numbers: "sju", "tjue", "tretti".
 - The date bar at the bottom: "SUN 6 DEC", "SØN 6. DES"; with the ISO 8601 week number "SUN 6 DEC W49", "SØN 6. DES U49".
@@ -281,7 +281,7 @@ The actual state, updated in the same commit as the code.
 
 ### Fonts
 
-Barlow Semi Condensed (OFL, `resources/BarlowSemiCondensed-OFL.txt`): bold 44 for the hour, bold 36 for the English hours 21-23 in 24h, light 44 for the minutes. Each has only the letters it needs: a new word may need new ones in `characterRegex` and in `tests/test_words_core.c`. `tests/font_ink.h` has the sizes of the letters for the layout test. The date uses the system Gothic 28 Bold.
+Barlow Semi Condensed (OFL, `resources/BarlowSemiCondensed-OFL.txt`): bold 44 for the hour, bold 36 for the English hours 21-23 in 24h, regular 42 for the minutes. The smaller fonts are lowered in `main_window.c` (`LONG_HOUR_DROP`, `MINUTES_DROP`) to stand on the baseline of bold 44. The generator draws glyphs in whole pixels without antialiasing: light 44 got stems of 2 and 3 px, even within one letter, while regular 42 has 3 px, bold 44 6 px and bold 36 5 px. Each has only the letters it needs: a new word may need new ones in `characterRegex` and in `tests/test_words_core.c`. `tests/font_ink.h` has the sizes of the letters for the layout test. The date uses the system Gothic 28 Bold.
 
 ## Protocol
 

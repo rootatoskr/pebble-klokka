@@ -89,7 +89,7 @@ static void prv_check(const Layout *l, const Words *words, int height, int *min_
     if (!*text) {
       continue;
     }
-    Ink line = prv_measure(text, i > 0 ? LIGHT_44_INK : words->long_hour ? BOLD_36_INK : BOLD_44_INK);
+    Ink line = prv_measure(text, i > 0 ? REGULAR_42_INK : words->long_hour ? BOLD_36_INK : BOLD_44_INK);
     CHECK(MARGIN_X + line.advance <= SCREEN_W);
     int gap = l->baselines[i] - line.ascent - row;
     CHECK(gap >= 1);
@@ -178,7 +178,7 @@ static void test_marks_without_date(void) {
         words_from_time(&words, language, state & 2, t / 60, t % 60);
         for (int i = 0; i < LAYOUT_LINE_COUNT; i++) {
           const char *text = i == 0 ? words.hour : words.minutes[i - 1];
-          Ink line = prv_measure(text, i > 0 ? LIGHT_44_INK : words.long_hour ? BOLD_36_INK : BOLD_44_INK);
+          Ink line = prv_measure(text, i > 0 ? REGULAR_42_INK : words.long_hour ? BOLD_36_INK : BOLD_44_INK);
           int right = MARGIN_X + line.advance;
           int bottom = *text ? l.baselines[i] + line.descent : 0;
           CHECK(bottom < height - icon_rows || right < SCREEN_W - icon_space);

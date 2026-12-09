@@ -45,8 +45,8 @@
         },
         {
           "type": "font",
-          "name": "FONT_LIGHT_44",
-          "file": "BarlowSemiCondensed-Light.ttf",
+          "name": "FONT_REGULAR_42",
+          "file": "BarlowSemiCondensed-Regular.ttf",
           "characterRegex": "[' acdefghijklmnorstuvwxyåø]"
         }
       ]

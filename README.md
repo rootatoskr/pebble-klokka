@@ -69,4 +69,4 @@ node --test tests/
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The Barlow Semi Condensed font is under the SIL Open Font License, see [resources/BarlowSemiCondensed-OFL.txt](resources/BarlowSemiCondensed-OFL.txt).
+MIT, see [LICENSE](LICENSE). The Barlow Semi Condensed font (Bold and Regular) is under the SIL Open Font License, see [resources/BarlowSemiCondensed-OFL.txt](resources/BarlowSemiCondensed-OFL.txt).

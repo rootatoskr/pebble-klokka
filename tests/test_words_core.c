@@ -65,7 +65,7 @@ static void test_norwegian(void) {
 // The same characters as in ``characterRegex`` of the fonts in package.json.
 #define BOLD_44_CHARS "aefghijklmnorstuvwxyzå"
 #define BOLD_36_CHARS " ehnortwy"
-#define LIGHT_44_CHARS "' acdefghijklmnorstuvwxyåø"
+#define REGULAR_42_CHARS "' acdefghijklmnorstuvwxyåø"
 
 static int prv_in_font(const char *text, const char *font_chars) {
   while (*text) {
@@ -105,8 +105,8 @@ static void test_every_minute(void) {
         CHECK(words->long_hour == (strchr(words->hour, ' ') != NULL));
         CHECK(words->long_hour == (language == LANGUAGE_ENGLISH && is_24h && t / 60 > 20));
         CHECK(prv_in_font(lines[0], words->long_hour ? BOLD_36_CHARS : BOLD_44_CHARS));
-        CHECK(prv_in_font(lines[1], LIGHT_44_CHARS));
-        CHECK(prv_in_font(lines[2], LIGHT_44_CHARS));
+        CHECK(prv_in_font(lines[1], REGULAR_42_CHARS));
+        CHECK(prv_in_font(lines[2], REGULAR_42_CHARS));
         minutes_checked++;
       }
       int period = is_24h ? DAY : DAY / 2;
